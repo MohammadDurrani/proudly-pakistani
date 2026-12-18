@@ -1,0 +1,68 @@
+---
+interface Props {
+  activeSection: 'products' | 'learn' | 'magazine' | 'none';
+}
+
+const { activeSection } = Astro.props;
+---
+
+<nav
+  class="mobile-bottom-nav"
+  aria-label="Primary"
+  transition:name="site-bottom-nav"
+  transition:animate="none"
+>
+  <ul class="mobile-bottom-nav-list">
+    <li>
+      <a class="mobile-tab" href="/" aria-current={Astro.url.pathname === '/' ? 'page' : undefined}>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3.5 10.5 12 3.5l8.5 7v10h-6v-6h-5v6h-6z" />
+        </svg>
+        <span>Home</span>
+      </a>
+    </li>
+    <li>
+      <a
+        class="mobile-tab"
+        href="/products/"
+        aria-current={activeSection === 'products' ? 'page' : undefined}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+          <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+          <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+          <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+        </svg>
+        <span>Products</span>
+      </a>
+    </li>
+    <li>
+      <a
+        class="mobile-tab"
+        href="/learn/"
+        aria-current={activeSection === 'learn' ? 'page' : undefined}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Z" />
+          <path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20" />
+        </svg>
+        <span>Learn</span>
+      </a>
+    </li>
+    <li>
+      <a
+        class="mobile-tab"
+        href="/magazine/"
+        aria-current={activeSection === 'magazine' ? 'page' : undefined}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2" />
+          <line x1="8" y1="9" x2="16" y2="9" />
+          <line x1="8" y1="13" x2="16" y2="13" />
+          <line x1="8" y1="17" x2="12.5" y2="17" />
+        </svg>
+        <span>Magazine</span>
+      </a>
+    </li>
+  </ul>
+</nav>

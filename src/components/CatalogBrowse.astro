@@ -1,0 +1,554 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductCard from './ProductCard.astro';
+import type { CategoryRecord } from '../data/catalog';
+import { getValidatedCatalog } from '../lib/catalog';
+import { catalogPath, categoryPath } from '../lib/catalog-routes';
+
+interface Props {
+  scope?: CategoryRecord;
+}
+
+const { scope } = Astro.props;
+const { activeCategories, categoryMap, publishedProducts } = getValidatedCatalog();
+const departments = activeCategories.filter((category) => !category.parentId);
+const parent = scope?.parentId ? categoryMap.get(scope.parentId) : undefined;
+const currentDepartment = parent ?? scope;
+const visibleCategories = scope
+  ? activeCategories.filter((category) => category.id === scope.id || category.parentId === scope.id)
+  : departments;
+const groups = visibleCategories
+  .map((category) => ({
+    category,
+    children: activeCategories.filter((child) => child.parentId === category.id),
+    products: publishedProducts.filter((product) =>
+      product.categoryId === category.id ||
+      (!scope && categoryMap.get(product.categoryId)?.parentId === category.id)),
+  }))
+  .filter((group) => group.products.length > 0);
+const productCount = groups.reduce((count, group) => count + group.products.length, 0);
+const heading = scope?.label ?? 'Browse products';
+const description = scope?.description ?? (scope ? undefined : 'Find products by category, name or maker.');
+---
+
+<BaseLayout
+  title={`${heading} · Proudly Pakistani`}
+  description={description}
+  activeSection="products"
+>
+  <section class="catalog-hero container" aria-labelledby="catalog-heading">
+    {scope && (
+      <nav class="catalog-breadcrumb" aria-label="Breadcrumb">
+        <a href={catalogPath}>Products</a>
+        {parent && <><span aria-hidden="true">/</span><a href={categoryPath(parent.id)}>{parent.label}</a></>}
+      </nav>
+    )}
+    <h1 id="catalog-heading" class="catalog-heading">{heading}</h1>
+    {description && <p class="catalog-lead">{description}</p>}
+  </section>
+
+  <section
+    class="catalog-controls-bar"
+    aria-label="Catalog search and departments"
+    data-sticky-controls
+  >
+    <div class="container catalog-controls-inner">
+      <div class="search-field-wrap">
+        <label class="sr-only" for="catalog-search">Search products</label>
+        <svg
+          class="search-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="11" cy="11" r="7" />
+          <line x1="16.5" y1="16.5" x2="21" y2="21" />
+        </svg>
+        <input
+          id="catalog-search"
+          class="search-input"
+          type="search"
+          name="q"
+          placeholder="Search products or makers"
+          autocomplete="off"
+          enterkeyhint="search"
+          data-search-input
+        />
+        <button
+          type="button"
+          class="search-clear"
+          aria-label="Clear search"
+          hidden
+          data-search-clear
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <noscript><style is:inline>.search-field-wrap { display: none; }</style></noscript>
+
+      <nav class="category-chips" aria-label="Departments">
+        <a class="chip" href={catalogPath} aria-current={!scope ? 'page' : undefined}>All</a>
+        {departments.map((department) => (
+          <a
+            class="chip"
+            href={categoryPath(department.id)}
+            aria-current={department.id === scope?.id ? 'page' : department.id === currentDepartment?.id ? 'true' : undefined}
+          >
+            {department.label}
+          </a>
+        ))}
+      </nav>
+
+      <p
+        class="result-count"
+        aria-live="polite"
+        aria-atomic="true"
+        data-result-count
+      >
+        {productCount} {productCount === 1 ? 'product' : 'products'}
+      </p>
+    </div>
+  </section>
+
+  <section class="container catalog-grid-section" aria-label="Products">
+    <div class="catalog-groups" data-product-grid>
+      {groups.map(({ category, children, products }, groupIndex) => (
+        <section class="catalog-group" aria-label={category.label} data-product-group>
+          {category.id !== scope?.id && (
+            <div class="catalog-group-heading">
+              <h2><a href={categoryPath(category.id)}>{category.label}<span aria-hidden="true"> →</span></a></h2>
+              {!scope && children.length > 0 && (
+                <ul class="subcategory-links" aria-label={`${category.label} categories`}>
+                  {children.map((child) => (
+                    <li><a href={categoryPath(child.id)}>{child.label}</a></li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+          <div class="product-grid">
+            {products.map((product) => (
+              <ProductCard
+                product={product}
+                category={categoryMap.get(product.categoryId)!}
+                eagerImage={groupIndex === 0}
+                headingLevel={category.id === scope?.id ? 'h2' : 'h3'}
+              />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <div class="empty-state" hidden data-empty-state>
+      <p class="empty-state-title">No products match your search</p>
+      <p class="empty-state-copy">
+        Try a different product name, maker or category.
+      </p>
+      <button type="button" class="btn-primary" data-reset-filters>
+        Clear search
+      </button>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .catalog-hero {
+    padding-top: var(--space-4);
+    padding-bottom: var(--space-4);
+  }
+
+  @media (min-width: 768px) {
+    .catalog-hero {
+      padding-top: var(--space-6);
+      padding-bottom: var(--space-6);
+    }
+  }
+
+  .catalog-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-bottom: var(--space-3);
+    font-size: 0.875rem;
+    color: var(--color-secondary);
+  }
+
+  .catalog-breadcrumb a,
+  .subcategory-links a {
+    text-underline-offset: 3px;
+  }
+
+  .catalog-heading {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.125rem, 6.2vw, 2.75rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 768px) {
+    .catalog-heading {
+      font-size: clamp(2.75rem, 4.6vw, 4.125rem);
+      line-height: 0.98;
+    }
+  }
+
+  .catalog-lead {
+    margin-top: var(--space-2);
+    font-size: 1rem;
+    line-height: 1.45;
+    color: var(--color-secondary);
+    max-width: 34ch;
+  }
+
+  @media (min-width: 768px) {
+    .catalog-lead {
+      font-size: 1.0625rem;
+    }
+  }
+
+  /* Utility / Filter bar */
+  .catalog-controls-bar {
+    background-color: var(--color-canvas);
+    border-bottom: 1px solid var(--color-divider);
+    padding-block: var(--space-2) var(--space-3);
+  }
+
+  @media (min-width: 1024px) {
+    .catalog-controls-bar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      padding-block: var(--space-3);
+    }
+  }
+
+  .catalog-controls-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  @media (min-width: 1024px) {
+    .catalog-controls-inner {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--space-4);
+    }
+  }
+
+  .search-field-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+  }
+
+  @media (min-width: 1024px) {
+    .search-field-wrap {
+      width: 260px;
+      flex-shrink: 0;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .search-field-wrap {
+      width: 300px;
+    }
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    width: 20px;
+    height: 20px;
+    color: var(--color-secondary);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    height: 52px;
+    padding: 0 44px 0 42px;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 1rem;
+    line-height: 1.25;
+    appearance: none;
+    -webkit-appearance: none;
+    transition: border-color var(--duration-fade) ease;
+  }
+
+  @media (min-width: 1024px) {
+    .search-input {
+      height: 44px;
+    }
+  }
+
+  .search-input::placeholder {
+    color: var(--color-secondary);
+  }
+
+  .search-input:hover {
+    border-color: var(--color-secondary);
+  }
+
+  .search-input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 0;
+    border-color: var(--color-focus);
+  }
+
+  .search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-secondary);
+    cursor: pointer;
+  }
+
+  .search-clear[hidden] {
+    display: none;
+  }
+
+  .search-clear svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .search-clear:hover {
+    color: var(--color-ink);
+  }
+
+  .category-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  @media (min-width: 1024px) {
+    .category-chips {
+      gap: 6px;
+    }
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 14px;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-fade) ease,
+      border-color var(--duration-fade) ease,
+      color var(--duration-fade) ease;
+  }
+
+  @media (min-width: 1024px) {
+    .chip {
+      min-height: 38px;
+      font-size: 0.84375rem;
+      padding: 0 12px;
+    }
+  }
+
+  .chip:hover {
+    background-color: var(--color-control-hover);
+  }
+
+  .chip[aria-current] {
+    background-color: var(--color-primary);
+    border-color: var(--color-primary);
+    color: var(--color-primary-ink);
+  }
+
+  .result-count {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-secondary);
+    white-space: nowrap;
+    margin-left: auto;
+  }
+
+  @media (max-width: 1023px) {
+    .result-count {
+      margin-left: 0;
+    }
+  }
+
+  /* Grid */
+  .catalog-grid-section {
+    padding-top: var(--space-4);
+  }
+
+  .catalog-groups {
+    display: grid;
+    gap: var(--space-12);
+  }
+
+  .catalog-groups[hidden],
+  .catalog-group[hidden] {
+    display: none;
+  }
+
+  .catalog-group-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-6);
+    padding-bottom: var(--space-3);
+    margin-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .catalog-group-heading h2 {
+    font: 700 clamp(1.5rem, 3vw, 2rem)/1.1 var(--font-display);
+  }
+
+  .catalog-group-heading h2 a {
+    text-decoration: none;
+  }
+
+  .catalog-group-heading h2 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .subcategory-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-4);
+    color: var(--color-secondary);
+    font-size: 0.9375rem;
+  }
+
+  .subcategory-links a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+  }
+
+  @media (min-width: 768px) {
+    .catalog-grid-section {
+      padding-top: var(--space-6);
+    }
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--space-3);
+    row-gap: var(--space-6);
+    align-items: start;
+  }
+
+  @media (max-width: 340px) {
+    .product-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .product-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      column-gap: var(--space-6);
+      row-gap: var(--space-8);
+    }
+  }
+
+  @media (min-width: 960px) {
+    .product-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .product-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      column-gap: var(--space-6);
+      row-gap: var(--space-8);
+    }
+  }
+
+  .empty-state {
+    padding-block: var(--space-12);
+    max-width: 36ch;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .empty-state[hidden] {
+    display: none;
+  }
+
+  .empty-state-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    color: var(--color-ink);
+  }
+
+  .empty-state-copy {
+    color: var(--color-secondary);
+  }
+
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--color-primary);
+    border-radius: var(--radius-control);
+    background-color: var(--color-primary);
+    color: var(--color-primary-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+  }
+</style>

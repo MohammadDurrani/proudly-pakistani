@@ -1,0 +1,92 @@
+---
+import type { IllustrationKey, ProductImage } from '../data/catalog';
+import FallbackIllustration from './FallbackIllustration.astro';
+
+interface Props {
+  image?: ProductImage;
+  stage: 1 | 2 | 3 | 4;
+  illustrationKey: IllustrationKey;
+  transitionName?: string;
+  loading?: 'eager' | 'lazy';
+  decoding?: 'sync' | 'async';
+  fetchPriority?: 'high' | 'low' | 'auto';
+  class?: string;
+  id?: string;
+}
+
+const {
+  image,
+  stage,
+  illustrationKey,
+  transitionName,
+  loading = 'lazy',
+  decoding = 'async',
+  fetchPriority = 'auto',
+  class: className = '',
+  id,
+} = Astro.props;
+
+const fit = image?.fit ?? 'cover';
+const objectPosition = image?.objectPosition ?? '50% 50%';
+const hasImage = Boolean(image?.src);
+---
+
+<div
+  id={id}
+  class:list={[
+    'product-stage',
+    `stage-bg-${stage}`,
+    hasImage ? `product-stage--${fit}` : 'product-stage--illustration',
+    className,
+  ]}
+  data-product-stage
+  data-has-image={hasImage ? 'true' : 'false'}
+  transition:name={transitionName}
+>
+  {
+    hasImage && image ? (
+      <>
+        <img
+          src={image.src}
+          alt={image.alt}
+          width="800"
+          height="1000"
+          loading={loading}
+          decoding={decoding}
+          fetchpriority={fetchPriority}
+          class:list={{ 'blend-with-stage': image.blendWithStage }}
+          style={`object-position: ${objectPosition};`}
+          data-stage-img
+        />
+        <div class="stage-fallback-wrap" hidden data-stage-fallback>
+          <FallbackIllustration kind={illustrationKey} />
+        </div>
+      </>
+    ) : (
+      <FallbackIllustration kind={illustrationKey} />
+    )
+  }
+</div>
+
+<style>
+  .blend-with-stage {
+    mix-blend-mode: multiply;
+  }
+
+  .stage-fallback-wrap {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .stage-fallback-wrap[hidden] {
+    display: none;
+  }
+
+  .stage-fallback-wrap :global(.fallback-illustration) {
+    width: 52%;
+    height: 52%;
+  }
+</style>

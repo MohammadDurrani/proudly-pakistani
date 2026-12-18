@@ -1,0 +1,69 @@
+---
+interface Props {
+  activeSection: 'products' | 'learn' | 'magazine' | 'none';
+}
+
+const { activeSection } = Astro.props;
+---
+
+<header class="masthead" transition:name="site-masthead" transition:animate="none">
+  <div class="container masthead-inner">
+    <a
+      class="wordmark"
+      href="/"
+      data-astro-reload
+      aria-current={Astro.url.pathname === '/' ? 'page' : undefined}
+    >Proudly Pakistani</a>
+
+    <div class="masthead-right">
+      <nav class="desktop-nav" aria-label="Primary">
+        <a
+          class="nav-link"
+          href="/products/"
+          aria-current={activeSection === 'products' ? 'page' : undefined}
+        >
+          Products
+        </a>
+        <a
+          class="nav-link"
+          href="/learn/"
+          aria-current={activeSection === 'learn' ? 'page' : undefined}
+        >
+          Learn
+        </a>
+        <a
+          class="nav-link"
+          href="/magazine/"
+          aria-current={activeSection === 'magazine' ? 'page' : undefined}
+        >
+          Magazine
+        </a>
+      </nav>
+
+      <div class="scheme-switcher" role="group" aria-label="Color scheme">
+        <button
+          type="button"
+          class="scheme-option"
+          data-scheme-choice="ajrak-indigo"
+          aria-label="Ajrak Indigo"
+          aria-pressed="true"
+        >
+          <span class="scheme-swatch scheme-swatch--indigo" aria-hidden="true"></span>
+          <span class="scheme-label-full">Ajrak Indigo</span>
+          <span class="scheme-label-short" aria-hidden="true">Ajrak</span>
+        </button>
+        <button
+          type="button"
+          class="scheme-option"
+          data-scheme-choice="paper-green"
+          aria-label="Paper Green"
+          aria-pressed="false"
+        >
+          <span class="scheme-swatch scheme-swatch--green" aria-hidden="true"></span>
+          <span class="scheme-label-full">Paper Green</span>
+          <span class="scheme-label-short" aria-hidden="true">Paper</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>

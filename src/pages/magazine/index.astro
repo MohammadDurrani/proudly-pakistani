@@ -1,0 +1,171 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const editorialThemes = [
+  {
+    name: 'Makers & workshops',
+    detail:
+      'On-the-ground reporting from family-run factories, potteries, tanneries, and light engineering towns.',
+  },
+  {
+    name: 'Business & craft',
+    detail:
+      'How local founders price, source materials, and build durable businesses without cutting corners.',
+  },
+  {
+    name: 'Conversations',
+    detail:
+      'A companion YouTube channel and video podcast interviewing the people behind featured businesses and articles.',
+  },
+];
+---
+
+<BaseLayout
+  title="Magazine · Proudly Pakistani"
+  description="Independent essays, business stories, and reporting about Pakistani makers and ideas — coming soon."
+  activeSection="magazine"
+>
+  <article class="container magazine-page" aria-labelledby="magazine-heading">
+    <header class="magazine-opening">
+      <p class="magazine-kicker">Magazine · Coming soon</p>
+      <h1 id="magazine-heading" class="magazine-title">
+        Stories about Pakistani businesses, makers, and the ideas behind their work.
+      </h1>
+    </header>
+
+    <div class="magazine-rule" aria-hidden="true"></div>
+
+    <div class="magazine-body-grid">
+      <div class="magazine-statement">
+        <p>
+          ProudlyPakistani Magazine will publish independent essays, factory visits, and long-form reporting on people building useful things across the country.
+        </p>
+        <p>
+          Alongside the written pieces, a future YouTube channel and video podcast will sit down with founders, craftspeople, and editors to unpack the businesses and stories featured here.
+        </p>
+      </div>
+
+      <section class="magazine-themes" aria-labelledby="magazine-themes-heading">
+        <h2 id="magazine-themes-heading" class="magazine-themes-heading">
+          Editorial direction
+        </h2>
+        <ul class="theme-list">
+          {
+            editorialThemes.map((theme) => (
+              <li class="theme-item">
+                <h3 class="theme-name">{theme.name}</h3>
+                <p class="theme-detail">{theme.detail}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .magazine-page {
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-12);
+  }
+
+  @media (min-width: 768px) {
+    .magazine-page {
+      padding-top: var(--space-12);
+    }
+  }
+
+  .magazine-opening {
+    max-width: 960px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .magazine-kicker {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-accent);
+    letter-spacing: 0.01em;
+  }
+
+  .magazine-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.125rem, 5.4vw, 4rem);
+    line-height: 1.01;
+    letter-spacing: -0.03em;
+    color: var(--color-ink);
+  }
+
+  .magazine-rule {
+    width: 100%;
+    height: 2px;
+    background-color: var(--color-accent);
+    margin-block: var(--space-6) var(--space-8);
+  }
+
+  @media (min-width: 900px) {
+    .magazine-rule {
+      margin-block: var(--space-8) var(--space-12);
+    }
+  }
+
+  .magazine-body-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+  }
+
+  @media (min-width: 900px) {
+    .magazine-body-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-12);
+      align-items: start;
+    }
+  }
+
+  .magazine-statement {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-ink);
+    max-width: 58ch;
+  }
+
+  .magazine-themes-heading {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-secondary);
+    margin-bottom: var(--space-4);
+  }
+
+  .theme-list {
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .theme-item {
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .theme-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.125rem;
+    line-height: 1.25;
+    color: var(--color-ink);
+  }
+
+  .theme-detail {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-secondary);
+  }
+</style>

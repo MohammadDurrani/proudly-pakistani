@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="steelBody" x1="250" y1="260" x2="550" y2="760" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#D7DBE2" />
+      <stop offset="45%" stop-color="#B9C0CA" />
+      <stop offset="100%" stop-color="#8C94A1" />
+    </linearGradient>
+    <linearGradient id="steelLid" x1="240" y1="250" x2="560" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E5E8EE" />
+      <stop offset="100%" stop-color="#9CA3B0" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="400" cy="790" rx="185" ry="28" fill="#181B2B" fill-opacity="0.14" />
+  <rect x="250" y="310" width="300" height="450" rx="22" fill="url(#steelBody)" stroke="#49505E" stroke-width="4" />
+  <line x1="250" y1="455" x2="550" y2="455" stroke="#49505E" stroke-width="3.5" />
+  <line x1="250" y1="605" x2="550" y2="605" stroke="#49505E" stroke-width="3.5" />
+  <rect x="240" y="274" width="320" height="44" rx="14" fill="url(#steelLid)" stroke="#49505E" stroke-width="4" />
+  <path d="M235 300V720C235 734 246 744 260 744H272" stroke="#49505E" stroke-width="8" stroke-linecap="round" />
+  <path d="M565 300V720C565 734 554 744 540 744H528" stroke="#49505E" stroke-width="8" stroke-linecap="round" />
+  <path d="M275 274C275 205 326 168 400 168C474 168 525 205 525 274" stroke="#49505E" stroke-width="10" stroke-linecap="round" />
+  <rect x="352" y="152" width="96" height="28" rx="12" fill="#49505E" />
+  <rect x="278" y="340" width="24" height="390" rx="12" fill="#FFFFFF" fill-opacity="0.28" />
+</svg>

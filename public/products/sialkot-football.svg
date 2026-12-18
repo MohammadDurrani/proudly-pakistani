@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <radialGradient id="ballShade" cx="40%" cy="34%" r="65%">
+      <stop offset="0%" stop-color="#FCFCF8" />
+      <stop offset="65%" stop-color="#E5E4DE" />
+      <stop offset="100%" stop-color="#B9B8B0" />
+    </radialGradient>
+  </defs>
+  <ellipse cx="400" cy="760" rx="190" ry="30" fill="#181B2B" fill-opacity="0.16" />
+  <circle cx="400" cy="500" r="240" fill="url(#ballShade)" stroke="#2A2F45" stroke-width="4" />
+  <polygon points="400,418 476,472 448,562 352,562 324,472" fill="#1F2A5C" stroke="#181B2B" stroke-width="3.5" stroke-linejoin="round" />
+  <polygon points="400,262 456,296 440,342 360,342 344,296" fill="#1F2A5C" stroke="#181B2B" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="186,430 232,402 256,456 226,512 178,494" fill="#1F2A5C" stroke="#181B2B" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="614,430 568,402 544,456 574,512 622,494" fill="#1F2A5C" stroke="#181B2B" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="270,664 318,632 354,682 328,726 266,704" fill="#1F2A5C" stroke="#181B2B" stroke-width="3" stroke-linejoin="round" />
+  <polygon points="530,664 482,632 446,682 472,726 534,704" fill="#1F2A5C" stroke="#181B2B" stroke-width="3" stroke-linejoin="round" />
+  <line x1="400" y1="418" x2="400" y2="342" stroke="#181B2B" stroke-width="3.5" />
+  <line x1="324" y1="472" x2="256" y2="456" stroke="#181B2B" stroke-width="3.5" />
+  <line x1="476" y1="472" x2="544" y2="456" stroke="#181B2B" stroke-width="3.5" />
+  <line x1="352" y1="562" x2="318" y2="632" stroke="#181B2B" stroke-width="3.5" />
+  <line x1="448" y1="562" x2="482" y2="632" stroke="#181B2B" stroke-width="3.5" />
+</svg>

@@ -1,0 +1,74 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout
+  title="Page not found · Proudly Pakistani"
+  description="This page could not be found in the Proudly Pakistani directory."
+  activeSection="none"
+>
+  <section class="container not-found" aria-labelledby="not-found-heading">
+    <p class="not-found-code">404</p>
+    <h1 id="not-found-heading" class="not-found-title">
+      That page is not in the catalog.
+    </h1>
+    <p class="not-found-copy">
+      The product or section you looked for may have moved, or the link may be misspelled.
+    </p>
+    <a class="not-found-link" href="/products/">Browse all products</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .not-found {
+    padding-block: var(--space-12) var(--space-16);
+    max-width: 52ch;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .not-found-code {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+  }
+
+  .not-found-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 5vw, 3rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+  }
+
+  .not-found-copy {
+    font-size: 1.0625rem;
+    color: var(--color-secondary);
+  }
+
+  .not-found-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-control);
+    background-color: var(--color-primary);
+    color: var(--color-primary-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+    margin-top: var(--space-2);
+  }
+
+  .not-found-link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-focus-on-dark);
+  }
+</style>

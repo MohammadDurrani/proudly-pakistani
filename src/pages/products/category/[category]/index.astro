@@ -1,0 +1,15 @@
+---
+import CatalogBrowse from '../../../../components/CatalogBrowse.astro';
+import { getValidatedCatalog } from '../../../../lib/catalog';
+
+export function getStaticPaths() {
+  return getValidatedCatalog().activeCategories.map((scope) => ({
+    params: { category: scope.id },
+    props: { scope },
+  }));
+}
+
+const { scope } = Astro.props;
+---
+
+<CatalogBrowse scope={scope} />

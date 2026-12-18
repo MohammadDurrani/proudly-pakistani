@@ -1,0 +1,159 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const upcomingTopics = [
+  {
+    title: 'How local government works',
+    summary:
+      'What municipal councils, union councils, and district offices actually handle—and where everyday civic requests belong.',
+  },
+  {
+    title: 'How to build a household budget',
+    summary:
+      'A practical method for tracking fixed utilities, groceries, school fees, and irregular seasonal costs in PKR.',
+  },
+  {
+    title: 'How to compare mobile plans',
+    summary:
+      'Reading beyond headline bundle prices: taxes, validity windows, off-net minutes, and real per-gigabyte costs.',
+  },
+];
+---
+
+<BaseLayout
+  title="Learn · Proudly Pakistani"
+  description="Practical guides and tools for everyday life in Pakistan — coming soon."
+  activeSection="learn"
+>
+  <article class="container learn-page" aria-labelledby="learn-heading">
+    <header class="learn-header">
+      <p class="learn-status">Learn · Coming soon</p>
+      <h1 id="learn-heading" class="learn-title">
+        Practical knowledge for everyday life in Pakistan.
+      </h1>
+      <p class="learn-lead">
+        Clear, jargon-free guides covering civic sense, personal finance, and consumer awareness—written for decisions people actually make.
+      </p>
+    </header>
+
+    <section class="learn-topics" aria-labelledby="upcoming-topics-heading">
+      <h2 id="upcoming-topics-heading" class="learn-section-label">
+        Planned guides
+      </h2>
+
+      <ol class="topic-list">
+        {
+          upcomingTopics.map((topic, index) => (
+            <li class="topic-item">
+              <span class="topic-index" aria-hidden="true">
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              <div class="topic-content">
+                <h3 class="topic-title">{topic.title}</h3>
+                <p class="topic-summary">{topic.summary}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+  </article>
+</BaseLayout>
+
+<style>
+  .learn-page {
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-12);
+    max-width: 72ch;
+  }
+
+  @media (min-width: 768px) {
+    .learn-page {
+      padding-top: var(--space-12);
+    }
+  }
+
+  .learn-header {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-bottom: var(--space-8);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .learn-status {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    letter-spacing: 0.01em;
+  }
+
+  .learn-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.125rem, 5vw, 3.375rem);
+    line-height: 1.03;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+  }
+
+  .learn-lead {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-secondary);
+    max-width: 56ch;
+  }
+
+  .learn-topics {
+    padding-top: var(--space-8);
+  }
+
+  .learn-section-label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    margin-bottom: var(--space-4);
+  }
+
+  .topic-list {
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .topic-item {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    gap: var(--space-3);
+    padding-block: var(--space-6);
+    border-bottom: 1px solid var(--color-divider);
+    align-items: baseline;
+  }
+
+  .topic-index {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 0.9375rem;
+    color: var(--color-primary);
+  }
+
+  .topic-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .topic-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: clamp(1.25rem, 2.5vw, 1.5rem);
+    line-height: 1.2;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+  }
+
+  .topic-summary {
+    font-size: 0.96875rem;
+    line-height: 1.55;
+    color: var(--color-secondary);
+    max-width: 56ch;
+  }
+</style>

@@ -1,0 +1,270 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductCard from '../components/ProductCard.astro';
+import ProductStage from '../components/ProductStage.astro';
+import { getProductIllustrationKey, getProductStage, getValidatedCatalog } from '../lib/catalog';
+import { catalogPath, categoryPath } from '../lib/catalog-routes';
+
+const { activeCategories, categoryMap, featuredProducts } = getValidatedCatalog();
+const [lead, ...morePicks] = featuredProducts;
+const leadCategory = lead ? categoryMap.get(lead.categoryId) : undefined;
+const departments = activeCategories.filter((category) => !category.parentId);
+---
+
+<BaseLayout
+  title="Proudly Pakistani · Featured products"
+  description="A hand-picked selection of Pakistani products for your pantry and home."
+  activeSection="none"
+>
+  <section class="container home-hero" aria-labelledby="home-heading">
+    <div class="home-intro">
+      <h1 id="home-heading">Good things made in Pakistan.</h1>
+      <p>A hand-picked guide to the brands behind everyday goods.</p>
+      <a class="home-browse" href={catalogPath}>Browse products <span aria-hidden="true">→</span></a>
+    </div>
+
+    {lead && (
+      <article class="headline-product" data-product-card data-slug={lead.slug}>
+        <a href={`/products/${lead.slug}/`} data-catalog-link={lead.slug} class="headline-link">
+          <ProductStage
+            image={lead.images?.[0]}
+            stage={getProductStage(lead)}
+            illustrationKey={getProductIllustrationKey(lead, leadCategory)}
+            transitionName={`product-image-${lead.slug}`}
+            loading="eager"
+            fetchPriority="high"
+            class="headline-stage"
+          />
+          <div class="headline-caption">
+            <div>
+              <p class="feature-label">Featured pick · {lead.maker}</p>
+              <h2 transition:name={`product-title-${lead.slug}`}>{lead.name}</h2>
+              <p class="headline-verdict">{lead.verdict}</p>
+            </div>
+            <span class="headline-arrow" aria-hidden="true">→</span>
+          </div>
+        </a>
+      </article>
+    )}
+  </section>
+
+  {morePicks.length > 0 && (
+    <section class="container home-section" aria-labelledby="featured-heading">
+      <div class="section-heading">
+        <h2 id="featured-heading">More featured products</h2>
+      </div>
+      <div class="featured-grid">
+        {morePicks.map((product) => (
+          <ProductCard product={product} category={categoryMap.get(product.categoryId)!} headingLevel="h3" />
+        ))}
+      </div>
+    </section>
+  )}
+
+  <section class="container home-section" aria-labelledby="departments-heading">
+    <div class="section-heading">
+      <h2 id="departments-heading">Browse by department</h2>
+    </div>
+    <ul class="departments-grid">
+      {departments.map((department) => (
+        <li>
+          <a class="department-link" href={categoryPath(department.id)}>
+            <div>
+              <span class="department-name">{department.label}</span>
+              {department.description && <p>{department.description}</p>}
+            </div>
+            <span aria-hidden="true">→</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </section>
+</BaseLayout>
+
+<style>
+  .home-hero {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .home-intro {
+    align-self: center;
+  }
+
+  .home-intro h1 {
+    max-width: 12ch;
+    font: 700 clamp(2.55rem, 8.4vw, 5.5rem)/0.98 var(--font-display);
+    letter-spacing: -0.04em;
+  }
+
+  .home-intro p {
+    max-width: 28ch;
+    margin-top: var(--space-4);
+    color: var(--color-secondary);
+    font-size: clamp(1rem, 2vw, 1.1875rem);
+  }
+
+  .home-browse {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    min-height: 46px;
+    margin-top: var(--space-6);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-control);
+    background: var(--color-primary);
+    color: var(--color-primary-ink);
+    text-decoration: none;
+    font-weight: 600;
+  }
+
+  .home-browse:hover {
+    background: var(--color-ink);
+  }
+
+  .headline-link {
+    display: block;
+    overflow: hidden;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-tile);
+    text-decoration: none;
+  }
+
+  .headline-product :global(.headline-stage) {
+    aspect-ratio: 1.28;
+    border-radius: 0;
+  }
+
+  .headline-product :global(.headline-stage.product-stage--contain) {
+    padding: 3%;
+  }
+
+  .headline-caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .feature-label {
+    color: var(--color-secondary);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+
+  .headline-caption h2 {
+    margin-top: 2px;
+    font: 700 clamp(1.375rem, 4vw, 2rem)/1.1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .headline-verdict {
+    margin-top: var(--space-1);
+    color: var(--color-secondary);
+    font-size: 0.9375rem;
+  }
+
+  .headline-arrow {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border: 1px solid var(--color-divider);
+    border-radius: var(--radius-pill);
+    color: var(--color-primary);
+    font-size: 1.25rem;
+  }
+
+  .headline-link:hover .headline-arrow {
+    color: var(--color-primary-ink);
+    background: var(--color-primary);
+  }
+
+  .home-section + .home-section {
+    margin-top: var(--space-12);
+  }
+
+  .section-heading {
+    margin-bottom: var(--space-4);
+    padding-block: var(--space-3) var(--space-2);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .section-heading h2 {
+    font: 700 clamp(1.5rem, 3.2vw, 2.25rem)/1.08 var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  .featured-grid,
+  .departments-grid {
+    display: grid;
+    gap: var(--space-6) var(--space-3);
+  }
+
+  .featured-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .featured-grid :global(.product-card-stage) {
+    aspect-ratio: 1.18;
+    padding: 8%;
+  }
+
+  .department-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    height: 100%;
+    min-height: 80px;
+    padding: var(--space-3) var(--space-4);
+    background: var(--color-tinted-surface);
+    border-radius: var(--radius-tile);
+    text-decoration: none;
+  }
+
+  .department-link:hover {
+    background: var(--color-control-hover);
+  }
+
+  .department-name {
+    font: 700 1.125rem/1.2 var(--font-display);
+  }
+
+  .department-link p {
+    margin-top: var(--space-1);
+    color: var(--color-secondary);
+    font-size: 0.875rem;
+  }
+
+  @media (min-width: 768px) {
+    .home-hero {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: var(--space-8);
+      padding-block: var(--space-12);
+    }
+
+    .home-intro h1 {
+      font-size: clamp(3.25rem, 6.7vw, 6rem);
+    }
+
+    .headline-product :global(.headline-stage) {
+      aspect-ratio: 1.64;
+    }
+
+    .headline-caption {
+      padding: var(--space-4) var(--space-6);
+    }
+
+    .featured-grid,
+    .departments-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-6);
+    }
+  }
+</style>

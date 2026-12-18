@@ -1,0 +1,235 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '@fontsource/bricolage-grotesque/500.css';
+import '@fontsource/bricolage-grotesque/600.css';
+import '@fontsource/bricolage-grotesque/700.css';
+import '@fontsource/instrument-sans/400.css';
+import '@fontsource/instrument-sans/500.css';
+import '@fontsource/instrument-sans/600.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Masthead from '../components/Masthead.astro';
+import MobileBottomNav from '../components/MobileBottomNav.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  activeSection?: 'products' | 'learn' | 'magazine' | 'none';
+}
+
+const {
+  title,
+  description = 'A curated directory of products made in Pakistan.',
+  activeSection = 'products',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script is:inline>
+      (function () {
+        var KEY = 'pp-color-scheme';
+        var valid = { 'ajrak-indigo': true, 'paper-green': true };
+        var scheme = window.__ppScheme;
+        if (!scheme || !valid[scheme]) {
+          try {
+            var stored = window.localStorage.getItem(KEY);
+            if (stored && valid[stored]) {
+              scheme = stored;
+            }
+          } catch (e) {
+            // Storage unavailable
+          }
+        }
+        if (!scheme || !valid[scheme]) {
+          scheme = 'ajrak-indigo';
+        }
+        window.__ppScheme = scheme;
+        document.documentElement.dataset.theme = scheme;
+      })();
+    </script>
+    <ClientRouter fallback="swap" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <Masthead activeSection={activeSection} />
+
+    <main id="main-content" class="app-main" tabindex="-1">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="container site-footer-inner">
+        <span>Proudly Pakistani · Curated goods, practical guides, and independent stories.</span>
+        <span>Static directory edition</span>
+      </div>
+    </footer>
+
+    <MobileBottomNav activeSection={activeSection} />
+
+    <script>
+      import { initCatalogControls, registerCatalogLifecycle } from '../lib/catalog-client';
+      import { getSlugFromProductPath, isProductBrowsePath } from '../lib/catalog-routes';
+
+      const SCHEME_KEY = 'pp-color-scheme';
+      type ColorScheme = 'ajrak-indigo' | 'paper-green';
+
+      interface CatalogOrigin {
+        catalogUrl: string;
+        productPath: string;
+      }
+
+      const globalWin = window as unknown as {
+        __ppScheme?: ColorScheme;
+      };
+      let pendingCatalogOrigin: CatalogOrigin | undefined;
+
+      function isValidScheme(value: unknown): value is ColorScheme {
+        return value === 'ajrak-indigo' || value === 'paper-green';
+      }
+
+      function getCurrentScheme(): ColorScheme {
+        const attr = document.documentElement.dataset.theme;
+        if (isValidScheme(attr)) {
+          return attr;
+        }
+        if (isValidScheme(globalWin.__ppScheme)) {
+          return globalWin.__ppScheme;
+        }
+        try {
+          const stored = window.localStorage.getItem(SCHEME_KEY);
+          if (isValidScheme(stored)) {
+            return stored;
+          }
+        } catch {
+          // Storage unavailable
+        }
+        return 'ajrak-indigo';
+      }
+
+      function applyScheme(scheme: ColorScheme, persist = true): void {
+        document.documentElement.dataset.theme = scheme;
+        globalWin.__ppScheme = scheme;
+        if (persist) {
+          try {
+            window.localStorage.setItem(SCHEME_KEY, scheme);
+          } catch {
+            // Storage unavailable; keep scheme in memory for active session
+          }
+        }
+        syncSchemeButtons(scheme);
+      }
+
+      function syncSchemeButtons(scheme: ColorScheme): void {
+        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-scheme-choice]');
+        buttons.forEach((button) => {
+          const choice = button.dataset.schemeChoice;
+          button.setAttribute('aria-pressed', choice === scheme ? 'true' : 'false');
+        });
+      }
+
+      function initThemeControls(): void {
+        const scheme = getCurrentScheme();
+        applyScheme(scheme, false);
+
+        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-scheme-choice]');
+        buttons.forEach((button) => {
+          if (button.dataset.schemeBound === 'true') {
+            return;
+          }
+          button.dataset.schemeBound = 'true';
+          button.addEventListener('click', () => {
+            const next = button.dataset.schemeChoice;
+            if (isValidScheme(next)) {
+              applyScheme(next, true);
+            }
+          });
+        });
+      }
+
+      function showStageFallback(img: HTMLImageElement): void {
+        img.hidden = true;
+        const stage = img.closest('[data-product-stage]');
+        if (stage) {
+          stage.classList.remove('product-stage--cover', 'product-stage--contain');
+          stage.classList.add('product-stage--illustration');
+          const fallback = stage.querySelector<HTMLElement>('[data-stage-fallback]');
+          if (fallback) {
+            fallback.hidden = false;
+          }
+        }
+      }
+
+      function initStageImageFallbacks(): void {
+        const images = document.querySelectorAll<HTMLImageElement>('[data-stage-img]');
+        images.forEach((img) => {
+          if (img.dataset.fallbackBound === 'true') {
+            return;
+          }
+          img.dataset.fallbackBound = 'true';
+          img.addEventListener('error', () => showStageFallback(img));
+          if (img.complete && img.naturalWidth === 0) {
+            showStageFallback(img);
+          }
+        });
+      }
+
+      document.addEventListener('astro:before-preparation', (event) => {
+        const navEvent = event as unknown as { from?: URL; to?: URL };
+        if (!navEvent.from || !navEvent.to) {
+          return;
+        }
+        const fromPath = navEvent.from.pathname;
+        const toPath = navEvent.to.pathname;
+        const slug = getSlugFromProductPath(toPath);
+        pendingCatalogOrigin = undefined;
+
+        if (isProductBrowsePath(fromPath) && slug) {
+          document.documentElement.dataset.transitionDirection = 'open';
+          pendingCatalogOrigin = {
+            catalogUrl: `${window.location.pathname}${window.location.search}`,
+            productPath: toPath,
+          };
+        } else if (getSlugFromProductPath(fromPath) && isProductBrowsePath(toPath)) {
+          document.documentElement.dataset.transitionDirection = 'return';
+        } else {
+          delete document.documentElement.dataset.transitionDirection;
+        }
+      });
+
+      document.addEventListener('astro:before-swap', (event) => {
+        const swapEvent = event as unknown as { newDocument?: Document };
+        if (swapEvent.newDocument) {
+          swapEvent.newDocument.documentElement.dataset.theme = getCurrentScheme();
+        }
+      });
+
+      document.addEventListener('astro:after-swap', () => {
+        if (pendingCatalogOrigin?.productPath === window.location.pathname) {
+          window.history.replaceState(
+            { ...window.history.state, ppCatalogOrigin: pendingCatalogOrigin },
+            '',
+          );
+        }
+        pendingCatalogOrigin = undefined;
+      });
+
+      document.addEventListener('astro:page-load', () => {
+        initThemeControls();
+        initStageImageFallbacks();
+      });
+
+      registerCatalogLifecycle();
+      initThemeControls();
+      initStageImageFallbacks();
+      initCatalogControls();
+    </script>
+  </body>
+</html>

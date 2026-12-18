@@ -1,0 +1,190 @@
+---
+import type { CategoryRecord, ProductRecord } from '../data/catalog';
+import {
+  formatPkr,
+  getProductIllustrationKey,
+  getProductStage,
+} from '../lib/catalog';
+import ProductStage from './ProductStage.astro';
+
+interface Props {
+  product: ProductRecord;
+  category: CategoryRecord;
+  showIndividualDemoMark?: boolean;
+  eagerImage?: boolean;
+  headingLevel?: 'h2' | 'h3';
+}
+
+const {
+  product,
+  category,
+  showIndividualDemoMark = false,
+  eagerImage = false,
+  headingLevel: Title = 'h2',
+} = Astro.props;
+
+const primaryImage = product.images?.[0];
+const stage = getProductStage(product);
+const illustrationKey = getProductIllustrationKey(product, category);
+const priceText = product.price ? formatPkr(product.price.amountPkr) : null;
+---
+
+<article
+  class="product-card"
+  data-product-card
+  data-slug={product.slug}
+  data-category={product.categoryId}
+  data-department={category.parentId ?? category.id}
+  data-name={`${product.name} ${product.size ?? ''}`.toLowerCase()}
+  data-maker={product.maker.toLowerCase()}
+  data-category-label={category.label.toLowerCase()}
+>
+  <a
+    class="product-card-link"
+    href={`/products/${product.slug}/`}
+    data-catalog-link={product.slug}
+  >
+    <ProductStage
+      image={primaryImage}
+      stage={stage}
+      illustrationKey={illustrationKey}
+      transitionName={`product-image-${product.slug}`}
+      loading={eagerImage ? 'eager' : 'lazy'}
+      fetchPriority={eagerImage ? 'high' : 'auto'}
+      class="product-card-stage"
+    />
+
+    <div class="product-card-meta">
+      <div class="product-card-kicker">
+        <span class="product-card-maker">{product.maker}</span>
+        {
+          showIndividualDemoMark && (
+            <span class="product-card-demo-tag">Sample</span>
+          )
+        }
+      </div>
+
+      <Title
+        class="product-card-title"
+        transition:name={`product-title-${product.slug}`}
+      >
+        {product.name}
+      </Title>
+
+      {
+        (product.size || priceText) && (
+          <p class="product-card-price">
+            {[product.size, product.isDemo && priceText ? `Sample ${priceText}` : priceText]
+              .filter(Boolean).join(' · ')}
+          </p>
+        )
+      }
+    </div>
+  </a>
+</article>
+
+<style>
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    scroll-margin-top: 92px;
+  }
+
+  .product-card[hidden] {
+    display: none;
+  }
+
+  .product-card-link {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    text-decoration: none;
+    color: inherit;
+    border-radius: var(--radius-tile);
+    scroll-margin-top: 92px;
+  }
+
+  .product-card-stage {
+    transition: transform 220ms var(--ease-editorial);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .product-card-link:hover .product-card-stage {
+      transform: translateY(-2px);
+    }
+
+    .product-card-link:hover .product-card-title {
+      color: var(--color-primary);
+    }
+  }
+
+  .product-card-link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 4px;
+  }
+
+  .product-card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+
+  .product-card-kicker {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .product-card-maker {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-secondary);
+    line-height: 1.3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .product-card-demo-tag {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-highlight-ink);
+    background-color: var(--color-highlight);
+    padding: 1px 6px;
+    border-radius: 4px;
+    line-height: 1.35;
+  }
+
+  .product-card-title {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.0625rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color var(--duration-fade) ease;
+  }
+
+  @media (min-width: 768px) {
+    .product-card-title {
+      font-size: 1.125rem;
+    }
+  }
+
+  .product-card-price {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-secondary);
+    line-height: 1.35;
+    margin-top: 1px;
+  }
+</style>

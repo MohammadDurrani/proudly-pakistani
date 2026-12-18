@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="neemWood" x1="170" y1="340" x2="630" y2="660" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#C88B4B" />
+      <stop offset="55%" stop-color="#A66B32" />
+      <stop offset="100%" stop-color="#7D4C20" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="400" cy="692" rx="250" ry="28" fill="#181B2B" fill-opacity="0.12" />
+  <path d="M168 380C168 354 190 336 218 336H582C610 336 632 354 632 380V634C632 646 622 656 610 656C598 656 588 646 588 634V436H556V634C556 646 546 656 534 656C522 656 512 646 512 634V436H480V634C480 646 470 656 458 656C446 656 436 646 436 634V436H404V634C404 646 394 656 382 656C370 656 360 646 360 634V436H328V634C328 646 318 656 306 656C294 656 284 646 284 634V436H252V634C252 646 242 656 230 656C218 656 208 646 208 634V436H168V380Z" fill="url(#neemWood)" stroke="#5A3514" stroke-width="4" stroke-linejoin="round" />
+  <path d="M210 374H590" stroke="#DFAC72" stroke-opacity="0.55" stroke-width="6" stroke-linecap="round" />
+</svg>

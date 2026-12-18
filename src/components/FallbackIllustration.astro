@@ -1,0 +1,243 @@
+---
+import type { IllustrationKey } from '../data/catalog';
+
+interface Props {
+  kind: IllustrationKey;
+  class?: string;
+}
+
+const { kind, class: className = '' } = Astro.props;
+---
+
+<svg
+  class:list={['fallback-illustration', className]}
+  viewBox="0 0 160 160"
+  fill="none"
+  xmlns="http://www.w3.org/2000/svg"
+  aria-hidden="true"
+  focusable="false"
+>
+  {
+    kind === 'food-drink' && (
+      <g>
+        <rect
+          x="42"
+          y="48"
+          width="76"
+          height="78"
+          rx="8"
+          fill="var(--color-primary)"
+          fill-opacity="0.12"
+          stroke="var(--color-primary)"
+          stroke-width="3"
+        />
+        <rect
+          x="38"
+          y="36"
+          width="84"
+          height="14"
+          rx="5"
+          fill="var(--color-highlight)"
+          fill-opacity="0.32"
+          stroke="var(--color-primary)"
+          stroke-width="3"
+        />
+        <line x1="56" y1="74" x2="104" y2="74" stroke="var(--color-primary)" stroke-width="3" stroke-linecap="round" />
+        <line x1="62" y1="88" x2="98" y2="88" stroke="var(--color-secondary)" stroke-width="2.5" stroke-linecap="round" />
+        <circle cx="80" cy="105" r="5" fill="var(--color-accent)" fill-opacity="0.75" />
+      </g>
+    )
+  }
+  {
+    kind === 'home-kitchen' && (
+      <g>
+        <path
+          d="M46 56H114V112C114 118.627 108.627 124 102 124H58C51.3726 124 46 118.627 46 112V56Z"
+          fill="var(--color-primary)"
+          fill-opacity="0.12"
+          stroke="var(--color-primary)"
+          stroke-width="3"
+        />
+        <rect
+          x="46"
+          y="78"
+          width="68"
+          height="22"
+          fill="var(--color-highlight)"
+          fill-opacity="0.24"
+          stroke="var(--color-primary)"
+          stroke-width="2.5"
+        />
+        <path
+          d="M52 56C52 44 64 36 80 36C96 36 108 44 108 56"
+          stroke="var(--color-primary)"
+          stroke-width="3"
+          stroke-linecap="round"
+        />
+        <line x1="40" y1="56" x2="120" y2="56" stroke="var(--color-primary)" stroke-width="3" stroke-linecap="round" />
+        <circle cx="80" cy="34" r="4" fill="var(--color-primary)" />
+      </g>
+    )
+  }
+  {
+    kind === 'personal-care' && (
+      <g>
+        <rect
+          x="36"
+          y="64"
+          width="88"
+          height="54"
+          rx="14"
+          fill="var(--color-primary)"
+          fill-opacity="0.12"
+          stroke="var(--color-primary)"
+          stroke-width="3"
+        />
+        <rect
+          x="48"
+          y="76"
+          width="64"
+          height="30"
+          rx="8"
+          fill="var(--color-highlight)"
+          fill-opacity="0.28"
+          stroke="var(--color-primary)"
+          stroke-width="2"
+        />
+        <path
+          d="M72 48C72 40 82 34 90 36C89 44 82 52 72 52"
+          fill="var(--color-primary)"
+          fill-opacity="0.2"
+          stroke="var(--color-primary)"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+        />
+      </g>
+    )
+  }
+  {
+    kind === 'clothing-accessories' && (
+      <g>
+        <rect
+          x="44"
+          y="36"
+          width="72"
+          height="88"
+          rx="6"
+          fill="var(--color-primary)"
+          fill-opacity="0.11"
+          stroke="var(--color-primary)"
+          stroke-width="3"
+        />
+        <line x1="44" y1="54" x2="116" y2="54" stroke="var(--color-primary)" stroke-width="2.5" />
+        <line x1="44" y1="106" x2="116" y2="106" stroke="var(--color-primary)" stroke-width="2.5" />
+        <rect
+          x="56"
+          y="66"
+          width="48"
+          height="28"
+          rx="3"
+          fill="var(--color-highlight)"
+          fill-opacity="0.26"
+          stroke="var(--color-secondary)"
+          stroke-width="2"
+          stroke-dasharray="4 4"
+        />
+        <line x1="52" y1="124" x2="52" y2="132" stroke="var(--color-primary)" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="66" y1="124" x2="66" y2="132" stroke="var(--color-primary)" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="94" y1="124" x2="94" y2="132" stroke="var(--color-primary)" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="108" y1="124" x2="108" y2="132" stroke="var(--color-primary)" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+    )
+  }
+  {
+    kind === 'sport-outdoors' && (
+      <g>
+        <circle
+          cx="80"
+          cy="80"
+          r="42"
+          fill="var(--color-primary)"
+          fill-opacity="0.11"
+          stroke="var(--color-primary)"
+          stroke-width="3"
+        />
+        <polygon
+          points="80,62 96,74 90,94 70,94 64,74"
+          fill="var(--color-highlight)"
+          fill-opacity="0.32"
+          stroke="var(--color-primary)"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+        />
+        <line x1="80" y1="62" x2="80" y2="39" stroke="var(--color-primary)" stroke-width="2.5" />
+        <line x1="96" y1="74" x2="119" y2="66" stroke="var(--color-primary)" stroke-width="2.5" />
+        <line x1="90" y1="94" x2="104" y2="114" stroke="var(--color-primary)" stroke-width="2.5" />
+        <line x1="70" y1="94" x2="56" y2="114" stroke="var(--color-primary)" stroke-width="2.5" />
+        <line x1="64" y1="74" x2="41" y2="66" stroke="var(--color-primary)" stroke-width="2.5" />
+      </g>
+    )
+  }
+  {
+    kind === 'stationery' && (
+      <g>
+        <rect
+          x="44"
+          y="34"
+          width="66"
+          height="92"
+          rx="6"
+          fill="var(--color-primary)"
+          fill-opacity="0.11"
+          stroke="var(--color-primary)"
+          stroke-width="3"
+        />
+        <rect
+          x="44"
+          y="34"
+          width="14"
+          height="92"
+          rx="3"
+          fill="var(--color-highlight)"
+          fill-opacity="0.32"
+          stroke="var(--color-primary)"
+          stroke-width="3"
+        />
+        <rect x="70" y="54" width="26" height="14" rx="2" stroke="var(--color-primary)" stroke-width="2.5" />
+        <line x1="70" y1="84" x2="96" y2="84" stroke="var(--color-secondary)" stroke-width="2.5" stroke-linecap="round" />
+        <line x1="70" y1="96" x2="90" y2="96" stroke="var(--color-secondary)" stroke-width="2.5" stroke-linecap="round" />
+      </g>
+    )
+  }
+  {
+    kind === 'generic' && (
+      <g>
+        <rect
+          x="42"
+          y="46"
+          width="76"
+          height="72"
+          rx="8"
+          fill="var(--color-primary)"
+          fill-opacity="0.11"
+          stroke="var(--color-primary)"
+          stroke-width="3"
+        />
+        <path
+          d="M42 66H118"
+          stroke="var(--color-primary)"
+          stroke-width="2.5"
+        />
+        <circle
+          cx="80"
+          cy="92"
+          r="14"
+          fill="var(--color-highlight)"
+          fill-opacity="0.28"
+          stroke="var(--color-primary)"
+          stroke-width="2.5"
+        />
+      </g>
+    )
+  }
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="bowlWall" x1="160" y1="420" x2="640" y2="740" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DCE0E7" />
+      <stop offset="55%" stop-color="#B0B7C2" />
+      <stop offset="100%" stop-color="#878F9D" />
+    </linearGradient>
+    <radialGradient id="bowlInside" cx="50%" cy="45%" r="55%">
+      <stop offset="0%" stop-color="#EEF1F5" />
+      <stop offset="75%" stop-color="#C4CBD5" />
+      <stop offset="100%" stop-color="#969EAB" />
+    </radialGradient>
+  </defs>
+  <ellipse cx="400" cy="792" rx="220" ry="30" fill="#181B2B" fill-opacity="0.14" />
+  <path d="M180 510H620V712C620 752 522 778 400 778C278 778 180 752 180 712V510Z" fill="url(#bowlWall)" stroke="#49505E" stroke-width="4" />
+  <ellipse cx="400" cy="510" rx="220" ry="62" fill="url(#bowlInside)" stroke="#49505E" stroke-width="4" />
+  <ellipse cx="400" cy="510" rx="196" ry="48" stroke="#6E7585" stroke-width="2.5" stroke-dasharray="6 6" />
+  <g transform="translate(0,-150)">
+    <ellipse cx="400" cy="400" rx="212" ry="56" fill="#D4D9E1" stroke="#49505E" stroke-width="4" />
+    <ellipse cx="400" cy="394" rx="184" ry="42" fill="#E8ECF1" stroke="#7A8291" stroke-width="2.5" />
+    <circle cx="400" cy="394" r="14" fill="#49505E" />
+  </g>
+</svg>

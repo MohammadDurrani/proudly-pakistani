@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <pattern id="waffle" width="28" height="28" patternUnits="userSpaceOnUse">
+      <rect width="28" height="28" fill="#E6DEC9" />
+      <rect x="4" y="4" width="20" height="20" rx="2" fill="#D4C9AE" />
+      <rect x="8" y="8" width="12" height="12" rx="1" fill="#C4B697" />
+    </pattern>
+  </defs>
+  <ellipse cx="400" cy="790" rx="240" ry="30" fill="#181B2B" fill-opacity="0.12" />
+  <rect x="176" y="340" width="448" height="422" rx="16" fill="url(#waffle)" stroke="#9C8E71" stroke-width="4" />
+  <rect x="176" y="254" width="448" height="110" rx="16" fill="#EDE6D4" stroke="#9C8E71" stroke-width="4" />
+  <line x1="176" y1="686" x2="624" y2="686" stroke="#8C7E62" stroke-width="3" />
+  <line x1="176" y1="704" x2="624" y2="704" stroke="#A6997D" stroke-width="2" stroke-dasharray="8 6" />
+</svg>

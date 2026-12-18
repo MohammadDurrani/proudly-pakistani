@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="enamelBody" x1="230" y1="320" x2="550" y2="750" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D3D7B" />
+      <stop offset="55%" stop-color="#1F2A5C" />
+      <stop offset="100%" stop-color="#141C3F" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="385" cy="764" rx="170" ry="28" fill="#181B2B" fill-opacity="0.16" />
+  <path d="M510 404C585 404 624 462 624 532C624 602 585 654 510 654" stroke="#182047" stroke-width="36" stroke-linecap="round" />
+  <path d="M510 404C585 404 624 462 624 532C624 602 585 654 510 654" stroke="#2D3D7B" stroke-width="20" stroke-linecap="round" />
+  <path d="M236 336H526V700C526 730 502 752 472 752H290C260 752 236 730 236 700V336Z" fill="url(#enamelBody)" stroke="#121833" stroke-width="4" />
+  <rect x="226" y="314" width="310" height="32" rx="16" fill="#FCFCF8" stroke="#121833" stroke-width="4" />
+  <circle cx="310" cy="460" r="3" fill="#FCFCF8" fill-opacity="0.6" />
+  <circle cx="420" cy="520" r="2.5" fill="#FCFCF8" fill-opacity="0.6" />
+  <circle cx="364" cy="610" r="3.5" fill="#FCFCF8" fill-opacity="0.5" />
+  <circle cx="458" cy="430" r="2.5" fill="#FCFCF8" fill-opacity="0.55" />
+  <rect x="264" y="366" width="22" height="340" rx="11" fill="#FFFFFF" fill-opacity="0.15" />
+</svg>

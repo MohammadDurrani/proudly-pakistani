@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="soapTop" x1="170" y1="300" x2="620" y2="620" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8A9C6A" />
+      <stop offset="100%" stop-color="#647647" />
+    </linearGradient>
+    <linearGradient id="soapSide" x1="170" y1="560" x2="620" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#5B6C3E" />
+      <stop offset="100%" stop-color="#45532E" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="400" cy="706" rx="240" ry="34" fill="#181B2B" fill-opacity="0.14" />
+  <path d="M168 470L342 356L632 454V564L458 680L168 580V470Z" fill="url(#soapSide)" stroke="#384425" stroke-width="4" stroke-linejoin="round" />
+  <path d="M168 470L342 356L632 454L458 570L168 470Z" fill="url(#soapTop)" stroke="#384425" stroke-width="4" stroke-linejoin="round" />
+  <circle cx="330" cy="442" r="5" fill="#41502B" fill-opacity="0.45" />
+  <circle cx="408" cy="482" r="4" fill="#41502B" fill-opacity="0.45" />
+  <circle cx="478" cy="456" r="6" fill="#41502B" fill-opacity="0.35" />
+  <circle cx="386" cy="422" r="3.5" fill="#A5B784" fill-opacity="0.6" />
+  <path d="M518 658C560 622 612 612 642 630C618 668 564 682 518 658Z" fill="#70824F" stroke="#384425" stroke-width="3" stroke-linejoin="round" />
+</svg>

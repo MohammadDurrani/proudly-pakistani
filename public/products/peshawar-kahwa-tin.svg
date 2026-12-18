@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="tinGrad" x1="230" y1="260" x2="570" y2="700" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8FA18E" />
+      <stop offset="55%" stop-color="#6F826E" />
+      <stop offset="100%" stop-color="#536352" />
+    </linearGradient>
+    <linearGradient id="tinLid" x1="220" y1="220" x2="580" y2="300" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#A8B8A7" />
+      <stop offset="100%" stop-color="#6A7C69" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="400" cy="740" rx="190" ry="30" fill="#181B2B" fill-opacity="0.12" />
+  <rect x="240" y="290" width="320" height="420" rx="20" fill="url(#tinGrad)" stroke="#3D4B3D" stroke-width="4" />
+  <rect x="230" y="246" width="340" height="58" rx="14" fill="url(#tinLid)" stroke="#3D4B3D" stroke-width="4" />
+  <rect x="278" y="395" width="244" height="190" rx="6" fill="#F6F3EC" stroke="#D7D0C2" stroke-width="2" />
+  <line x1="320" y1="455" x2="480" y2="455" stroke="#536352" stroke-width="3" stroke-linecap="round" />
+  <line x1="348" y1="490" x2="452" y2="490" stroke="#8C998B" stroke-width="2.5" stroke-linecap="round" />
+  <ellipse cx="290" cy="772" rx="34" ry="18" transform="rotate(-18 290 772)" fill="#7E9B5B" stroke="#3F5628" stroke-width="3" />
+  <ellipse cx="362" cy="792" rx="30" ry="16" transform="rotate(14 362 792)" fill="#8CAB68" stroke="#3F5628" stroke-width="3" />
+  <ellipse cx="436" cy="776" rx="28" ry="15" transform="rotate(-8 436 776)" fill="#769354" stroke="#3F5628" stroke-width="3" />
+</svg>

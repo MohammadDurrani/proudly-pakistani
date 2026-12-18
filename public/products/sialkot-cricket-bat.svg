@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" fill="none">
+  <defs>
+    <linearGradient id="willowWood" x1="330" y1="360" x2="470" y2="880" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E7CE9F" />
+      <stop offset="60%" stop-color="#D7B780" />
+      <stop offset="100%" stop-color="#BD985C" />
+    </linearGradient>
+  </defs>
+  <ellipse cx="400" cy="895" rx="95" ry="20" fill="#181B2B" fill-opacity="0.14" />
+  <rect x="378" y="106" width="44" height="258" rx="18" fill="#F4EFE2" stroke="#6E5532" stroke-width="4" />
+  <line x1="378" y1="150" x2="422" y2="150" stroke="#C4B69D" stroke-width="3" />
+  <line x1="378" y1="190" x2="422" y2="190" stroke="#C4B69D" stroke-width="3" />
+  <line x1="378" y1="230" x2="422" y2="230" stroke="#C4B69D" stroke-width="3" />
+  <line x1="378" y1="270" x2="422" y2="270" stroke="#C4B69D" stroke-width="3" />
+  <line x1="378" y1="310" x2="422" y2="310" stroke="#C4B69D" stroke-width="3" />
+  <path d="M378 352L320 408V852C320 872 344 888 400 888C456 888 480 872 480 852V408L422 352H378Z" fill="url(#willowWood)" stroke="#6E5532" stroke-width="4" stroke-linejoin="round" />
+  <line x1="400" y1="360" x2="400" y2="878" stroke="#A6824B" stroke-width="3" />
+  <path d="M352 430V835" stroke="#B79259" stroke-opacity="0.45" stroke-width="3" />
+  <path d="M448 430V835" stroke="#B79259" stroke-opacity="0.45" stroke-width="3" />
+</svg>

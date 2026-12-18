@@ -1,0 +1,738 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProductStage from '../../../components/ProductStage.astro';
+import {
+  formatPkr,
+  getProductIllustrationKey,
+  getProductStage,
+  getValidatedCatalog,
+} from '../../../lib/catalog';
+import { catalogPath, categoryPath } from '../../../lib/catalog-routes';
+
+export function getStaticPaths() {
+  const { products, categoryMap } = getValidatedCatalog();
+  return products.map((product) => ({
+    params: { slug: product.slug },
+    props: {
+      product,
+      category: categoryMap.get(product.categoryId)!,
+    },
+  }));
+}
+
+const { product, category } = Astro.props;
+const relatedProducts = product.isDemo ? [] : getValidatedCatalog().publishedProducts
+  .filter((other) => other.categoryId === product.categoryId && other.slug !== product.slug)
+  .slice(0, 3);
+const browsePath = product.isDemo ? catalogPath : categoryPath(category.id);
+const images = product.images ?? [];
+const primaryImage = images[0];
+const hasGallery = images.length > 1;
+const stage = getProductStage(product);
+const illustrationKey = getProductIllustrationKey(product, category);
+const priceText = product.price ? formatPkr(product.price.amountPkr) : null;
+const productFacts = [product.size, product.city].filter(Boolean);
+const pageTitle = product.isDemo
+  ? product.name
+  : [product.maker, product.name, product.size].filter(Boolean).join(' ');
+
+const hasEditorialBlocks = Boolean(
+  product.whyItMadeTheList ||
+    product.comparison ||
+    product.drawback ||
+    product.buyUrl ||
+    product.originEvidence ||
+    product.productSourceUrl
+);
+
+const detailFade = {
+  forwards: {
+    old: {
+      name: 'pp-fade-out',
+      duration: '140ms',
+      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      fillMode: 'both',
+    },
+    new: {
+      name: 'pp-fade-in',
+      duration: '160ms',
+      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      fillMode: 'both',
+    },
+  },
+  backwards: {
+    old: {
+      name: 'pp-fade-out',
+      duration: '120ms',
+      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      fillMode: 'both',
+    },
+    new: {
+      name: 'pp-fade-in',
+      duration: '160ms',
+      easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+      fillMode: 'both',
+    },
+  },
+};
+---
+
+<BaseLayout
+  title={`${pageTitle} · Proudly Pakistani`}
+  description={product.verdict}
+  activeSection="products"
+>
+  <article
+    class="container detail-page"
+    data-detail-page
+    data-product-slug={product.slug}
+  >
+    <div class="detail-back-row" transition:animate={detailFade}>
+      <a class="back-link" href={browsePath} data-back-to-catalog>
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.8"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <line x1="19" y1="12" x2="5" y2="12" />
+          <polyline points="11 18 5 12 11 6" />
+        </svg>
+        <span data-back-label>{product.isDemo ? 'Browse products' : `Browse ${category.label}`}</span>
+      </a>
+    </div>
+
+    <div class="detail-grid">
+      <div class="detail-media">
+        <div class="detail-primary-stage-wrap">
+          <ProductStage
+            id="detail-primary-stage"
+            image={primaryImage}
+            stage={stage}
+            illustrationKey={illustrationKey}
+            transitionName={`product-image-${product.slug}`}
+            loading="eager"
+            decoding="sync"
+            fetchPriority="high"
+            class={product.isDemo ? undefined : 'sourced-detail-stage'}
+          />
+        </div>
+
+        {
+          hasGallery && (
+            <div
+              class="detail-gallery"
+              role="group"
+              aria-label="Product photos"
+              data-gallery-thumbs
+              transition:animate={detailFade}
+            >
+              {images.map((img, index) => (
+                <button
+                  type="button"
+                  class:list={['gallery-thumb', `stage-bg-${stage}`]}
+                  data-gallery-thumb
+                  data-src={img.src}
+                  data-alt={img.alt}
+                  data-fit={img.fit ?? 'cover'}
+                  data-pos={img.objectPosition ?? '50% 50%'}
+                  data-blend-with-stage={img.blendWithStage ? 'true' : undefined}
+                  data-index={index}
+                  aria-label={`Photo ${index + 1} of ${images.length}: ${img.alt}`}
+                  aria-pressed={index === 0 ? 'true' : 'false'}
+                >
+                  <img
+                    src={img.src}
+                    alt=""
+                    width="96"
+                    height="120"
+                    loading="lazy"
+                    decoding="async"
+                    style={`object-fit: ${img.fit ?? 'cover'}; object-position: ${img.objectPosition ?? '50% 50%'}; mix-blend-mode: ${img.blendWithStage ? 'multiply' : 'normal'};`}
+                  />
+                </button>
+              ))}
+            </div>
+          )
+        }
+
+        {
+          product.isDemo && primaryImage && (
+            <p class="detail-illustration-note" transition:animate={detailFade}>
+              Studio still-life illustration of a fictional sample product.
+            </p>
+          )
+        }
+      </div>
+
+      <div class="detail-info">
+        <div class="detail-meta-top" transition:animate={detailFade}>
+          <span class="detail-maker">{product.maker}</span>
+          <span class="meta-sep" aria-hidden="true">·</span>
+          {product.isDemo
+            ? <span>{category.label}</span>
+            : <a class="detail-category" href={browsePath}>{category.label}</a>}
+          {
+            product.isDemo && (
+              <span class="detail-demo-pill">Fictional product</span>
+            )
+          }
+        </div>
+
+        <h1
+          class="detail-title"
+          transition:name={`product-title-${product.slug}`}
+        >
+          {product.name}
+        </h1>
+
+        <div class="detail-body-group" transition:animate={detailFade}>
+          {(productFacts.length > 0 || priceText) && (
+            <div class="detail-facts">
+              {productFacts.length > 0 && <span>{productFacts.join(' · ')}</span>}
+              {productFacts.length > 0 && priceText && (
+                <span class="meta-sep" aria-hidden="true">·</span>
+              )}
+              {priceText && (
+                <span class="detail-price">
+                  {product.isDemo ? `Sample ${priceText}` : priceText}
+                  {!product.isDemo && product.price?.checkedDate
+                    ? ` (Checked ${product.price.checkedDate})`
+                    : ''}
+                </span>
+              )}
+            </div>
+          )}
+
+          <p class="detail-verdict">{product.verdict}</p>
+
+          {hasEditorialBlocks && (
+            <dl class="detail-specs">
+              {product.whyItMadeTheList && (
+                <div class="spec-row">
+                  <dt>Why it made the list</dt>
+                  <dd>{product.whyItMadeTheList}</dd>
+                </div>
+              )}
+
+              {product.comparison && (
+                <div class="spec-row">
+                  <dt>What it competes with</dt>
+                  <dd>
+                    <p>{product.comparison.text}</p>
+                    {product.comparison.sourceUrl && (
+                      <p class="spec-source">
+                        <a
+                          class="external-text-link"
+                          href={product.comparison.sourceUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          Comparison source
+                          <span class="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      </p>
+                    )}
+                  </dd>
+                </div>
+              )}
+
+              {product.drawback && (
+                <div class="spec-row">
+                  <dt>Worth knowing</dt>
+                  <dd>{product.drawback}</dd>
+                </div>
+              )}
+
+              {product.buyUrl && (
+                <div class="spec-row">
+                  <dt>Where to buy</dt>
+                  <dd>
+                    <a
+                      class="buy-action-link"
+                      href={product.buyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <span>{product.buyLabel ?? 'View seller'}</span>
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.8"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="M7 17L17 7" />
+                        <polyline points="8 7 17 7 17 16" />
+                      </svg>
+                      <span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </dd>
+                </div>
+              )}
+
+              {product.originEvidence && (
+                <div class="spec-row">
+                  <dt>{product.originEvidence.label ?? 'Made in Pakistan'}</dt>
+                  <dd>
+                    <p>{product.originEvidence.statement}</p>
+                    <p class="spec-source">
+                      <a
+                        class="external-text-link"
+                        href={product.originEvidence.sourceUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        Origin source
+                        <span class="sr-only"> (opens in a new tab)</span>
+                      </a>
+                      <span aria-hidden="true"> · </span>
+                      <span>Checked {product.originEvidence.checkedDate}</span>
+                    </p>
+                  </dd>
+                </div>
+              )}
+              {product.productSourceUrl && product.productSourceUrl !== product.originEvidence?.sourceUrl && (
+                <div class="spec-row">
+                  <dt>Product information</dt>
+                  <dd>
+                    <a class="external-text-link" href={product.productSourceUrl} target="_blank" rel="noopener noreferrer">
+                      See maker details<span class="sr-only"> (opens in a new tab)</span>
+                    </a>
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+        </div>
+      </div>
+    </div>
+    {relatedProducts.length > 0 && (
+      <section class="detail-related" aria-labelledby="related-heading">
+        <h2 id="related-heading">More in {category.label}</h2>
+        <ul>
+          {relatedProducts.map((other) => (
+            <li>
+              <a href={`/products/${other.slug}/`}>
+                {[other.maker, other.name, other.size].filter(Boolean).join(' ')} <span aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+</BaseLayout>
+
+<script>
+  import { isProductBrowsePath } from '../../../lib/catalog-routes';
+
+  interface CatalogOrigin {
+    catalogUrl: string;
+    productPath: string;
+  }
+
+  function initProductDetail(): void {
+    const page = document.querySelector<HTMLElement>('[data-detail-page]');
+    if (!page) {
+      return;
+    }
+
+    // Configure Back to products link
+    const backLink = page.querySelector<HTMLAnchorElement>('[data-back-to-catalog]');
+    if (backLink && backLink.dataset.backBound !== 'true') {
+      backLink.dataset.backBound = 'true';
+      const origin = (window.history.state as { ppCatalogOrigin?: CatalogOrigin } | null)?.ppCatalogOrigin;
+      if (origin && origin.productPath === window.location.pathname) {
+        backLink.href = origin.catalogUrl;
+        const label = backLink.querySelector('[data-back-label]');
+        if (label) {
+          label.textContent = origin.catalogUrl.split('?')[0] === '/' ? 'Back to featured products' : 'Back to products';
+        }
+        backLink.addEventListener('click', (event) => {
+          if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && window.history.length > 1) {
+            event.preventDefault();
+            window.history.back();
+          }
+        });
+      }
+    }
+
+    // Configure inline gallery
+    const gallery = page.querySelector<HTMLElement>('[data-gallery-thumbs]');
+    const stage = page.querySelector<HTMLElement>('#detail-primary-stage');
+    if (gallery && stage && gallery.dataset.galleryBound !== 'true') {
+      gallery.dataset.galleryBound = 'true';
+      const thumbs = Array.from(
+        gallery.querySelectorAll<HTMLButtonElement>('[data-gallery-thumb]')
+      );
+
+      const activateThumb = (thumb: HTMLButtonElement) => {
+        const src = thumb.dataset.src;
+        const alt = thumb.dataset.alt ?? '';
+        const fit = thumb.dataset.fit === 'contain' ? 'contain' : 'cover';
+        const pos = thumb.dataset.pos ?? '50% 50%';
+        const img = stage.querySelector<HTMLImageElement>('[data-stage-img]');
+        const fallback = stage.querySelector<HTMLElement>('[data-stage-fallback]');
+
+        if (img && src) {
+          img.hidden = false;
+          if (fallback) {
+            fallback.hidden = true;
+          }
+          stage.classList.remove(
+            'product-stage--cover',
+            'product-stage--contain',
+            'product-stage--illustration'
+          );
+          stage.classList.add(`product-stage--${fit}`);
+          img.src = src;
+          img.alt = alt;
+          img.style.objectPosition = pos;
+          img.classList.toggle('blend-with-stage', thumb.dataset.blendWithStage === 'true');
+        }
+
+        thumbs.forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn === thumb ? 'true' : 'false');
+        });
+      };
+
+      thumbs.forEach((thumb, index) => {
+        thumb.addEventListener('click', () => activateThumb(thumb));
+        thumb.addEventListener('keydown', (event) => {
+          let nextIndex: number | null = null;
+          if (event.key === 'ArrowRight') {
+            nextIndex = (index + 1) % thumbs.length;
+          } else if (event.key === 'ArrowLeft') {
+            nextIndex = (index - 1 + thumbs.length) % thumbs.length;
+          } else if (event.key === 'Home') {
+            nextIndex = 0;
+          } else if (event.key === 'End') {
+            nextIndex = thumbs.length - 1;
+          }
+
+          if (nextIndex !== null) {
+            event.preventDefault();
+            const target = thumbs[nextIndex];
+            target.focus();
+            activateThumb(target);
+          }
+        });
+      });
+    }
+  }
+
+  // Ensure primary photo is active before returning to catalog so shared transition matches card
+  document.addEventListener('astro:before-preparation', (event) => {
+    const navEvent = event as unknown as { to?: URL };
+    if (!navEvent.to || !isProductBrowsePath(navEvent.to.pathname)) {
+      return;
+    }
+    const firstThumb = document.querySelector<HTMLButtonElement>(
+      '[data-gallery-thumb][data-index="0"]'
+    );
+    if (firstThumb && firstThumb.getAttribute('aria-pressed') !== 'true') {
+      firstThumb.click();
+    }
+  });
+
+  document.addEventListener('astro:page-load', initProductDetail);
+  initProductDetail();
+</script>
+
+<style>
+  .detail-page {
+    padding-top: var(--space-4);
+  }
+
+  @media (min-width: 768px) {
+    .detail-page {
+      padding-top: var(--space-6);
+    }
+  }
+
+  .detail-back-row {
+    margin-bottom: var(--space-3);
+  }
+
+  @media (min-width: 768px) {
+    .detail-back-row {
+      margin-bottom: var(--space-6);
+    }
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    padding-right: var(--space-2);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-primary);
+    text-decoration: none;
+    border-radius: var(--radius-control);
+  }
+
+  .back-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .back-link svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+
+  .detail-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  @media (min-width: 900px) {
+    .detail-grid {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+      gap: var(--space-12);
+      align-items: start;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .detail-grid {
+      gap: var(--space-16);
+    }
+  }
+
+  .detail-media {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .detail-primary-stage-wrap {
+    width: 100%;
+    max-width: min(100%, 400px);
+  }
+
+  .detail-media :global(.sourced-detail-stage) {
+    aspect-ratio: 1.12;
+  }
+
+  @media (min-width: 768px) {
+    .detail-primary-stage-wrap {
+      max-width: 680px;
+    }
+  }
+
+  .detail-gallery {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .detail-illustration-note {
+    font-size: 0.8125rem;
+    color: var(--color-secondary);
+    line-height: 1.4;
+  }
+
+  .gallery-thumb {
+    width: 64px;
+    height: 80px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px;
+    border: 1.5px solid var(--color-divider);
+    border-radius: var(--radius-tile);
+    cursor: pointer;
+    overflow: hidden;
+    transition: border-color var(--duration-fade) ease, transform var(--duration-fade) ease;
+  }
+
+  .gallery-thumb img {
+    width: 100%;
+    height: 100%;
+    border-radius: 4px;
+  }
+
+  .gallery-thumb:hover {
+    border-color: var(--color-secondary);
+  }
+
+  .gallery-thumb[aria-pressed='true'] {
+    border-color: var(--color-primary);
+    box-shadow: inset 0 0 0 1px var(--color-primary);
+  }
+
+  .detail-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  .detail-meta-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    font-size: 0.9375rem;
+    color: var(--color-secondary);
+  }
+
+  .detail-maker {
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .detail-category,
+  .detail-related a {
+    text-underline-offset: 3px;
+  }
+
+  .detail-related {
+    margin-top: var(--space-12);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .detail-related h2 {
+    margin-bottom: var(--space-2);
+    font: 700 1.375rem/1.2 var(--font-display);
+  }
+
+  .detail-related a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--color-primary);
+  }
+
+  .meta-sep {
+    color: var(--color-secondary);
+  }
+
+  .detail-demo-pill {
+    margin-left: var(--space-1);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 2px 8px;
+    border-radius: 4px;
+    background-color: var(--color-highlight);
+    color: var(--color-highlight-ink);
+    line-height: 1.35;
+  }
+
+  .detail-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 6.2vw, 2.375rem);
+    line-height: 1.03;
+    letter-spacing: -0.025em;
+    color: var(--color-ink);
+  }
+
+  @media (min-width: 900px) {
+    .detail-title {
+      font-size: clamp(2.75rem, 3.6vw, 3.5rem);
+      line-height: 1.01;
+    }
+  }
+
+  .detail-body-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .detail-facts {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1) var(--space-2);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-secondary);
+  }
+
+  .detail-verdict {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-ink);
+    max-width: 56ch;
+  }
+
+  .detail-specs {
+    margin-top: var(--space-2);
+    border-top: 1px solid var(--color-divider);
+  }
+
+  .spec-row {
+    padding-block: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .spec-row dt {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-primary);
+  }
+
+  .spec-row dd {
+    font-size: 0.96875rem;
+    line-height: 1.55;
+    color: var(--color-ink);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .spec-source {
+    font-size: 0.875rem;
+    color: var(--color-secondary);
+  }
+
+  .external-text-link {
+    color: var(--color-primary);
+    font-weight: 500;
+    text-underline-offset: 3px;
+  }
+
+  .buy-action-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    align-self: flex-start;
+    min-height: 44px;
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-control);
+    background-color: var(--color-primary);
+    color: var(--color-primary-ink);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .buy-action-link:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--color-focus-on-dark);
+  }
+
+  .buy-action-link svg {
+    width: 18px;
+    height: 18px;
+  }
+</style>
