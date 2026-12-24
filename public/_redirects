@@ -1,0 +1,5 @@
+# Redirects from legacy /products/ routes to /store/
+/products /store/ 301
+/products/ /store/ 301
+/products/category/* /store/category/:splat 301
+/products/* /store/:splat 301

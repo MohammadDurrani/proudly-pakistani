@@ -12,7 +12,7 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 - [x] Chunk 3: Left rail, then the circle transition.
 - [x] Chunk 4: Demo catalog and the production exclusion.
 - [x] Chunk 5: Store page, search, filters and shelves.
-- [ ] Chunk 6: Product page and redirects.
+- [x] Chunk 6: Product page and redirects.
 - [ ] Chunk 7: Homepage, then the Tools page.
 - [ ] Chunk 8: QA at 320, 390, 768, 1024 and 1440px, keyboard, reduced motion, short screens, Back/Forward, and proof that the production build has no demo content.
 
@@ -28,11 +28,13 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 
 - **Chunk 5**: Built `/store/` and `/store/category/[category]/` via `src/components/StoreBrowse.astro`. Updated `ProductCard.astro` to dense shopping cards (bold stage image, name, maker, city, PKR price or clean "Price unlisted" fallback, no fake ratings/discounts/arrows). Added sticky search bar with department dropdown, user-controlled rotating promo slider (Prev/Next/dots/Pause, paused for reduced motion), department tiles, horizontal shelves ("Under Rs 500", "New this week", "Made in Sialkot", "For your kitchen"), dense 2→6 column grid with URL-synced filters (`q`, `dept`, `price`, `city`, `maker`, `sort`), mobile `<dialog>` filter sheet, and batched "Load more" pagination (24/batch). Labelled "Demo catalog" when `PUBLIC_DEMO_CATALOG=true`. Updated `LeftRail.astro` Store link to `/store/`.
 
+- **Chunk 6**: Created `/store/[slug]/` with large product gallery (keeping `product-image-*` and `product-title-*` view transitions and keyboard arrow navigation), dedicated buy box (price or "Price unlisted", checked date, outbound seller link, clear no-cart note), origin evidence block, editorial details, and related product cards grid. Flipped `productPath()` to `/store/[slug]/`, removed `src/pages/products/`, updated `404.astro` and `index.astro` links, and added `public/_redirects` with 301 redirects for `/products`, `/products/`, `/products/category/*`, and `/products/*` -> `/store/...`.
+
 ## In Progress
-- None (ready to start Chunk 6).
+- None (ready to start Chunk 7).
 
 ## Next Step
-- Chunk 6: Move product detail route to `/store/[slug]/`, redesign it with a large gallery, dedicated buy box (price, date checked, outbound seller link, clean missing-price handling), origin evidence, editorial details, and related product cards. Flip `productPath()` in `src/lib/catalog-routes.ts` to `/store/[slug]/`, remove old `src/pages/products/` routes, update `src/pages/404.astro` link to `/store/`, and add `public/_redirects` for `/products/`, `/products/category/*`, and `/products/*` -> `/store/...` (301).
+- Chunk 7: Redesign the homepage (`src/pages/index.astro`) in the exact order: (1) full-bleed featured product on its own colour with "Good things made in Pakistan.", (2) featured store items, (3) featured magazine stories (one large, two small — labelled demo placeholders in demo mode, hidden in production), (4) featured tutorials and guides (labelled demo placeholders in demo mode, hidden in production), (5) Tools cards (TayziTax, TayziVisa, Paper Trading — each with name, one line on what it does, and "Coming soon" until URLs are supplied). Build `/tools/` using the same shared `ToolsCards.astro` component. No YouTube block yet.
 
 ## Decisions Made
 - Pre-existing uncommitted files in the working tree at start of session (`public/brand/`, `public/apple-touch-icon.png`, `public/favicon.*`, `public/site.webmanifest`, `src/components/BrandMark.astro`, and small edits to `Masthead.astro`, `BaseLayout.astro`, `global.css`) were left intact and not bundled into the Chunk 1 commit.

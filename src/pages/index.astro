@@ -25,7 +25,7 @@ const departments = activeCategories.filter((category) => !category.parentId);
 
     {lead && (
       <article class="headline-product" data-product-card data-slug={lead.slug}>
-        <a href={`/products/${lead.slug}/`} data-catalog-link={lead.slug} class="headline-link">
+        <a href={`/store/${lead.slug}/`} data-catalog-link={lead.slug} class="headline-link">
           <ProductStage
             image={lead.images?.[0]}
             stage={getProductStage(lead)}

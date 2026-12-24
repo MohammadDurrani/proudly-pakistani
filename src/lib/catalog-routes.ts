@@ -5,7 +5,7 @@ export function categoryPath(categoryId: string): string {
 }
 
 export function productPath(slug: string): string {
-  return `/products/${slug}/`;
+  return `/store/${slug}/`;
 }
 
 export function getSlugFromProductPath(pathname: string): string | undefined {
