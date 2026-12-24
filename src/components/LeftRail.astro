@@ -1,0 +1,255 @@
+---
+interface Props {
+  activeSection?: 'store' | 'products' | 'magazine' | 'learn' | 'tools' | 'none';
+}
+
+const { activeSection = 'none' } = Astro.props;
+const current = activeSection === 'products' ? 'store' : activeSection;
+
+const sections = [
+  {
+    id: 'store',
+    label: 'Store',
+    href: '/products/',
+    color: '#1F2A5C',
+    ink: '#FCFCF8',
+  },
+  {
+    id: 'magazine',
+    label: 'Magazine',
+    href: '/magazine/',
+    color: '#9E2B25',
+    ink: '#FCFCF8',
+  },
+  {
+    id: 'learn',
+    label: 'Learn',
+    href: '/learn/',
+    color: '#0F3D2E',
+    ink: '#FCFCF8',
+  },
+  {
+    id: 'tools',
+    label: 'Tools',
+    href: '/tools/',
+    color: '#D89B1D',
+    ink: '#181B2B',
+  },
+] as const;
+---
+
+<nav class="left-rail" aria-label="Primary sections" transition:persist="left-rail">
+  <a
+    class="rail-home"
+    href="/"
+    data-rail-home
+    aria-label="Proudly Pakistani home"
+    aria-current={Astro.url.pathname === '/' ? 'page' : undefined}
+  >
+    <span class="rail-pp" aria-hidden="true">PP</span>
+  </a>
+
+  <ul class="rail-list">
+    {sections.map((section) => {
+      const letters = section.label.toUpperCase().split('');
+      return (
+        <li class="rail-item">
+          <a
+            class="rail-link"
+            href={section.href}
+            data-rail-link
+            data-section={section.id}
+            data-section-color={section.color}
+            aria-label={section.label}
+            aria-current={current === section.id ? 'page' : undefined}
+            style={`--rail-bg: ${section.color}; --rail-ink: ${section.ink};`}
+          >
+            <span class="rail-word-upright" aria-hidden="true">
+              {letters.map((char) => (
+                <span class="rail-letter">{char}</span>
+              ))}
+            </span>
+            <span class="rail-word-rotated" aria-hidden="true">
+              {section.label.toUpperCase()}
+            </span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</nav>
+
+<div
+  id="pp-circle-overlay"
+  class="circle-overlay"
+  aria-hidden="true"
+  transition:persist="circle-overlay"
+></div>
+
+<style>
+  .left-rail {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 60;
+    width: var(--rail-width);
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-ink);
+    color: var(--color-primary-ink);
+    transition: width 180ms var(--ease-editorial), box-shadow 180ms var(--ease-editorial);
+    user-select: none;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow: hidden;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .left-rail:hover,
+    .left-rail:focus-within {
+      width: var(--rail-width-expanded);
+      box-shadow: 6px 0 24px rgba(24, 27, 43, 0.22);
+    }
+  }
+
+  .rail-home {
+    flex: 0 0 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--color-ink);
+    color: #FCFCF8;
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    letter-spacing: -0.02em;
+    border-bottom: 1px solid rgba(252, 252, 248, 0.14);
+    transition: background-color var(--duration-fade) ease;
+  }
+
+  .rail-home:hover {
+    background-color: #252942;
+  }
+
+  .rail-home:focus-visible {
+    outline: 2px solid #F2C14E;
+    outline-offset: -3px;
+  }
+
+  .rail-list {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .rail-item {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+  }
+
+  .rail-link {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--rail-bg);
+    color: var(--rail-ink);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    transition: filter var(--duration-fade) ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .rail-link:hover {
+    filter: brightness(1.08);
+  }
+
+  .rail-link:focus-visible {
+    outline: 3px solid var(--rail-ink);
+    outline-offset: -4px;
+    z-index: 2;
+  }
+
+  .rail-link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 12%;
+    bottom: 12%;
+    width: 4px;
+    background-color: var(--rail-ink);
+    border-radius: 2px 0 0 2px;
+  }
+
+  .rail-word-upright {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+
+  .rail-letter {
+    display: block;
+    line-height: 1;
+  }
+
+  .rail-word-rotated {
+    display: none;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+    white-space: nowrap;
+    letter-spacing: 0.08em;
+    font-size: 0.75rem;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .left-rail:hover .rail-link,
+    .left-rail:focus-within .rail-link {
+      font-size: 0.875rem;
+    }
+
+    .left-rail:hover .rail-pp,
+    .left-rail:focus-within .rail-pp {
+      font-size: 1.125rem;
+    }
+  }
+
+  /* On short screens, switch to rotated words so all four fit comfortably */
+  @media (max-height: 600px) {
+    .rail-home {
+      flex: 0 0 40px;
+    }
+
+    .rail-word-upright {
+      display: none;
+    }
+
+    .rail-word-rotated {
+      display: block;
+    }
+  }
+
+  /* Circle section transition overlay */
+  .circle-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    clip-path: circle(0px at 22px 50vh);
+    will-change: clip-path, opacity;
+  }
+</style>

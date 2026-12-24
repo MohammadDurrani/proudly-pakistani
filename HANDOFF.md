@@ -9,7 +9,7 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 ## Chunk Checklist
 - [x] Chunk 1: Brief, handoff file, branch.
 - [x] Chunk 2: Single colour scheme and design tokens.
-- [ ] Chunk 3: Left rail, then the circle transition.
+- [x] Chunk 3: Left rail, then the circle transition.
 - [ ] Chunk 4: Demo catalog and the production exclusion.
 - [ ] Chunk 5: Store page, search, filters and shelves.
 - [ ] Chunk 6: Product page and redirects.
@@ -22,11 +22,13 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 - Created `HANDOFF.md` with chunk checklist and decisions.
 - **Chunk 2**: Removed the Ajrak / Paper theme switcher UI, CSS, inline boot script, and module theme-switching logic. Consolidated `src/styles/tokens.css` to a single colour scheme (`#F7F7F4` canvas, `#181B2B` ink, `#1F2A5C` indigo) with bold product stage tokens (marigold `#F2C14E`, rose `#E9A69A`, sage `#B9CDB0`, periwinkle `#B9C3E8`) and section colour tokens (Store `#1F2A5C`, Magazine `#9E2B25`, Learn `#0F3D2E`, Tools `#D89B1D`). Committed pre-existing `BrandMark.astro` and `public/brand/` assets so `redesign` builds cleanly from a fresh clone.
 
+- **Chunk 3**: Replaced `Masthead.astro` and `MobileBottomNav.astro` with `src/components/LeftRail.astro` on all screens (44px fixed slim rail, expanding to 72px overlay on hover/focus without shifting content, touch stays 44px, "PP" home link at top, no YouTube tab, rotated words on short screens `max-height: 600px`). Added `src/lib/rail-transition.ts` for the ~500ms circle-expand-and-reveal transition tied to Astro's `ClientRouter`, suppressing root view-transition animations only during circle transitions (`html[data-circle-transition="true"]`) so product view transitions stay intact; respects `prefers-reduced-motion`, modified clicks, and Back/Forward. Added a `/tools/` stub route so all rail links resolve without 404s.
+
 ## In Progress
-- None (ready to start Chunk 3).
+- None (ready to start Chunk 4).
 
 ## Next Step
-- Chunk 3: Build `src/components/LeftRail.astro` replacing `Masthead.astro` and `MobileBottomNav.astro` on all screens (44px wide, expanding to 72px on hover/focus as an overlay, touch stays 44px, short-screen rotated-word mode, "PP" home link at top, no YouTube tab). Add the ~500ms circle-expand-and-reveal transition tied to Astro's client router without breaking product view transitions, respecting `prefers-reduced-motion`, modified clicks, and Back/Forward.
+- Chunk 4: Create `src/data/demo-catalog.ts` with ~150 fictional products from fictional makers across 12 departments (grocery, kitchen, home, fashion, beauty, electronics, sports, baby, stationery, crafts, personal-care, outdoors), PKR prices and Pakistani cities, plus labelled placeholder Magazine stories and Learn guides for demo mode. Use local generated SVG art on bold coloured stages. Gate all demo content strictly behind `PUBLIC_DEMO_CATALOG=true` so production builds contain ONLY real products with zero demo pages.
 
 ## Decisions Made
 - Pre-existing uncommitted files in the working tree at start of session (`public/brand/`, `public/apple-touch-icon.png`, `public/favicon.*`, `public/site.webmanifest`, `src/components/BrandMark.astro`, and small edits to `Masthead.astro`, `BaseLayout.astro`, `global.css`) were left intact and not bundled into the Chunk 1 commit.

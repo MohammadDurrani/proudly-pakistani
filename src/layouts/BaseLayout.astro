@@ -8,20 +8,19 @@ import '@fontsource/instrument-sans/500.css';
 import '@fontsource/instrument-sans/600.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
-import Masthead from '../components/Masthead.astro';
-import MobileBottomNav from '../components/MobileBottomNav.astro';
+import LeftRail from '../components/LeftRail.astro';
 import BrandMark from '../components/BrandMark.astro';
 
 interface Props {
   title: string;
   description?: string;
-  activeSection?: 'products' | 'learn' | 'magazine' | 'none';
+  activeSection?: 'store' | 'products' | 'learn' | 'magazine' | 'tools' | 'none';
 }
 
 const {
   title,
   description = 'A curated directory of products made in Pakistan.',
-  activeSection = 'products',
+  activeSection = 'store',
 } = Astro.props;
 ---
 
@@ -53,29 +52,30 @@ const {
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
 
-    <Masthead activeSection={activeSection} />
+    <LeftRail activeSection={activeSection} />
 
-    <main id="main-content" class="app-main" tabindex="-1">
-      <slot />
-    </main>
+    <div class="app-shell">
+      <main id="main-content" class="app-main" tabindex="-1">
+        <slot />
+      </main>
 
-    <footer class="site-footer">
-      <div class="container site-footer-inner">
-        <div class="footer-brand">
-          <a class="footer-logo-link" href="/" aria-label="Proudly Pakistani home">
-            <BrandMark variant="symbol" class="footer-mark" />
-          </a>
-          <span>Proudly Pakistani · Curated goods, practical guides, and independent stories.</span>
+      <footer class="site-footer">
+        <div class="container site-footer-inner">
+          <div class="footer-brand">
+            <a class="footer-logo-link" href="/" aria-label="Proudly Pakistani home">
+              <BrandMark variant="symbol" class="footer-mark" />
+            </a>
+            <span>Proudly Pakistani · Goods made in Pakistan, practical guides, and independent stories.</span>
+          </div>
+          <span>Static directory edition</span>
         </div>
-        <span>Static directory edition</span>
-      </div>
-    </footer>
-
-    <MobileBottomNav activeSection={activeSection} />
+      </footer>
+    </div>
 
     <script>
       import { initCatalogControls, registerCatalogLifecycle } from '../lib/catalog-client';
       import { getSlugFromProductPath, isProductBrowsePath } from '../lib/catalog-routes';
+      import { registerRailLifecycle } from '../lib/rail-transition';
 
       interface CatalogOrigin {
         catalogUrl: string;
@@ -149,6 +149,7 @@ const {
       });
 
       registerCatalogLifecycle();
+      registerRailLifecycle();
       initStageImageFallbacks();
       initCatalogControls();
     </script>
