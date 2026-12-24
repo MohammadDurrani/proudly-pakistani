@@ -10,6 +10,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import Masthead from '../components/Masthead.astro';
 import MobileBottomNav from '../components/MobileBottomNav.astro';
+import BrandMark from '../components/BrandMark.astro';
 
 interface Props {
   title: string;
@@ -32,28 +33,21 @@ const {
     <meta name="description" content={description} />
     <title>{title}</title>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <script is:inline>
-      (function () {
-        var KEY = 'pp-color-scheme';
-        var valid = { 'ajrak-indigo': true, 'paper-green': true };
-        var scheme = window.__ppScheme;
-        if (!scheme || !valid[scheme]) {
-          try {
-            var stored = window.localStorage.getItem(KEY);
-            if (stored && valid[stored]) {
-              scheme = stored;
-            }
-          } catch (e) {
-            // Storage unavailable
-          }
-        }
-        if (!scheme || !valid[scheme]) {
-          scheme = 'ajrak-indigo';
-        }
-        window.__ppScheme = scheme;
-        document.documentElement.dataset.theme = scheme;
-      })();
-    </script>
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/brand/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/brand/favicon-16.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <meta name="theme-color" content="#1F2A5C" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Proudly Pakistani" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content="/brand/pp-instagram-green.png" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content="/brand/pp-instagram-green.png" />
     <ClientRouter fallback="swap" />
   </head>
   <body>
@@ -67,7 +61,12 @@ const {
 
     <footer class="site-footer">
       <div class="container site-footer-inner">
-        <span>Proudly Pakistani · Curated goods, practical guides, and independent stories.</span>
+        <div class="footer-brand">
+          <a class="footer-logo-link" href="/" aria-label="Proudly Pakistani home">
+            <BrandMark variant="symbol" class="footer-mark" />
+          </a>
+          <span>Proudly Pakistani · Curated goods, practical guides, and independent stories.</span>
+        </div>
         <span>Static directory edition</span>
       </div>
     </footer>
@@ -78,81 +77,12 @@ const {
       import { initCatalogControls, registerCatalogLifecycle } from '../lib/catalog-client';
       import { getSlugFromProductPath, isProductBrowsePath } from '../lib/catalog-routes';
 
-      const SCHEME_KEY = 'pp-color-scheme';
-      type ColorScheme = 'ajrak-indigo' | 'paper-green';
-
       interface CatalogOrigin {
         catalogUrl: string;
         productPath: string;
       }
 
-      const globalWin = window as unknown as {
-        __ppScheme?: ColorScheme;
-      };
       let pendingCatalogOrigin: CatalogOrigin | undefined;
-
-      function isValidScheme(value: unknown): value is ColorScheme {
-        return value === 'ajrak-indigo' || value === 'paper-green';
-      }
-
-      function getCurrentScheme(): ColorScheme {
-        const attr = document.documentElement.dataset.theme;
-        if (isValidScheme(attr)) {
-          return attr;
-        }
-        if (isValidScheme(globalWin.__ppScheme)) {
-          return globalWin.__ppScheme;
-        }
-        try {
-          const stored = window.localStorage.getItem(SCHEME_KEY);
-          if (isValidScheme(stored)) {
-            return stored;
-          }
-        } catch {
-          // Storage unavailable
-        }
-        return 'ajrak-indigo';
-      }
-
-      function applyScheme(scheme: ColorScheme, persist = true): void {
-        document.documentElement.dataset.theme = scheme;
-        globalWin.__ppScheme = scheme;
-        if (persist) {
-          try {
-            window.localStorage.setItem(SCHEME_KEY, scheme);
-          } catch {
-            // Storage unavailable; keep scheme in memory for active session
-          }
-        }
-        syncSchemeButtons(scheme);
-      }
-
-      function syncSchemeButtons(scheme: ColorScheme): void {
-        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-scheme-choice]');
-        buttons.forEach((button) => {
-          const choice = button.dataset.schemeChoice;
-          button.setAttribute('aria-pressed', choice === scheme ? 'true' : 'false');
-        });
-      }
-
-      function initThemeControls(): void {
-        const scheme = getCurrentScheme();
-        applyScheme(scheme, false);
-
-        const buttons = document.querySelectorAll<HTMLButtonElement>('[data-scheme-choice]');
-        buttons.forEach((button) => {
-          if (button.dataset.schemeBound === 'true') {
-            return;
-          }
-          button.dataset.schemeBound = 'true';
-          button.addEventListener('click', () => {
-            const next = button.dataset.schemeChoice;
-            if (isValidScheme(next)) {
-              applyScheme(next, true);
-            }
-          });
-        });
-      }
 
       function showStageFallback(img: HTMLImageElement): void {
         img.hidden = true;
@@ -204,13 +134,6 @@ const {
         }
       });
 
-      document.addEventListener('astro:before-swap', (event) => {
-        const swapEvent = event as unknown as { newDocument?: Document };
-        if (swapEvent.newDocument) {
-          swapEvent.newDocument.documentElement.dataset.theme = getCurrentScheme();
-        }
-      });
-
       document.addEventListener('astro:after-swap', () => {
         if (pendingCatalogOrigin?.productPath === window.location.pathname) {
           window.history.replaceState(
@@ -222,12 +145,10 @@ const {
       });
 
       document.addEventListener('astro:page-load', () => {
-        initThemeControls();
         initStageImageFallbacks();
       });
 
       registerCatalogLifecycle();
-      initThemeControls();
       initStageImageFallbacks();
       initCatalogControls();
     </script>

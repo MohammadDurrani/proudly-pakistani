@@ -1,4 +1,6 @@
 ---
+import BrandMark from './BrandMark.astro';
+
 interface Props {
   activeSection: 'products' | 'learn' | 'magazine' | 'none';
 }
@@ -13,7 +15,10 @@ const { activeSection } = Astro.props;
       href="/"
       data-astro-reload
       aria-current={Astro.url.pathname === '/' ? 'page' : undefined}
-    >Proudly Pakistani</a>
+    >
+      <BrandMark variant="horizontal" class="wordmark-svg" />
+      <span class="sr-only">Proudly Pakistani</span>
+    </a>
 
     <div class="masthead-right">
       <nav class="desktop-nav" aria-label="Primary">
@@ -39,31 +44,6 @@ const { activeSection } = Astro.props;
           Magazine
         </a>
       </nav>
-
-      <div class="scheme-switcher" role="group" aria-label="Color scheme">
-        <button
-          type="button"
-          class="scheme-option"
-          data-scheme-choice="ajrak-indigo"
-          aria-label="Ajrak Indigo"
-          aria-pressed="true"
-        >
-          <span class="scheme-swatch scheme-swatch--indigo" aria-hidden="true"></span>
-          <span class="scheme-label-full">Ajrak Indigo</span>
-          <span class="scheme-label-short" aria-hidden="true">Ajrak</span>
-        </button>
-        <button
-          type="button"
-          class="scheme-option"
-          data-scheme-choice="paper-green"
-          aria-label="Paper Green"
-          aria-pressed="false"
-        >
-          <span class="scheme-swatch scheme-swatch--green" aria-hidden="true"></span>
-          <span class="scheme-label-full">Paper Green</span>
-          <span class="scheme-label-short" aria-hidden="true">Paper</span>
-        </button>
-      </div>
     </div>
   </div>
 </header>

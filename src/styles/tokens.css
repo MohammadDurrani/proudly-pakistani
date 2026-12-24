@@ -14,14 +14,16 @@
   --space-16: 64px;
 
   /* Layout */
-  --container-max: 1320px;
+  --container-max: 1440px;
   --gutter: var(--space-4);
+  --rail-width: 44px;
+  --rail-width-expanded: 72px;
   --header-height-mobile: 56px;
   --header-height-desktop: 68px;
   --bottom-nav-height: 62px;
 
   /* Radii */
-  --radius-tile: 8px;
+  --radius-tile: 10px;
   --radius-control: 8px;
   --radius-pill: 999px;
 
@@ -31,58 +33,42 @@
   --duration-return: 300ms;
   --duration-filter: 200ms;
   --duration-fade: 160ms;
+  --duration-circle: 500ms;
 
-  /* Ajrak Indigo (default) */
+  /* Base palette (single colour scheme) */
   --color-canvas: #F7F7F4;
-  --color-surface: #FCFCF8;
+  --color-surface: #FFFFFF;
   --color-ink: #181B2B;
   --color-primary: #1F2A5C;
   --color-primary-ink: #FCFCF8;
-  --color-secondary: #575867;
-  --color-divider: #DADAE2;
+  --color-secondary: #4D4F5E;
+  --color-divider: #D8D9E2;
   --color-accent: #9E2B25;
   --color-accent-ink: #FCFCF8;
   --color-highlight: #D89B1D;
   --color-highlight-ink: #181B2B;
-  --color-tinted-surface: #EFEFE9;
-  --color-control-hover: #ECECE6;
+  --color-tinted-surface: #ECECE6;
+  --color-control-hover: #E3E3DC;
 
-  /* Image stages (Ajrak Indigo) */
-  --stage-1: #EDE0DB; /* Clay */
-  --stage-2: #EEE7D8; /* Sand */
-  --stage-3: #E4E7F2; /* Pale indigo */
-  --stage-4: #E7E6E2; /* Soft stone */
+  /* Section identities (left rail + circle transitions) */
+  --section-store: #1F2A5C;
+  --section-store-ink: #FCFCF8;
+  --section-magazine: #9E2B25;
+  --section-magazine-ink: #FCFCF8;
+  --section-learn: #0F3D2E;
+  --section-learn-ink: #FCFCF8;
+  --section-tools: #D89B1D;
+  --section-tools-ink: #181B2B;
+
+  /* Bold product stages */
+  --stage-1: #F2C14E; /* Marigold */
+  --stage-2: #E9A69A; /* Rose */
+  --stage-3: #B9CDB0; /* Sage */
+  --stage-4: #B9C3E8; /* Periwinkle */
 
   /* Focus */
   --color-focus: #1F2A5C;
   --color-focus-on-dark: #FCFCF8;
-}
-
-:root[data-theme='paper-green'] {
-  /* Paper Green */
-  --color-canvas: #F6F3EC;
-  --color-surface: #FFFFFF;
-  --color-ink: #17201B;
-  --color-primary: #0F3D2E;
-  --color-primary-ink: #FFFFFF;
-  --color-secondary: #5C6259;
-  --color-divider: #DDD8CC;
-  --color-accent: #9E2B25;
-  --color-accent-ink: #FFFFFF;
-  --color-highlight: #E0A526;
-  --color-highlight-ink: #17201B;
-  --color-tinted-surface: #EDE9DF;
-  --color-control-hover: #E7E2D6;
-
-  /* Image stages (Paper Green) */
-  --stage-1: #E7E0CF; /* Sand */
-  --stage-2: #DCE5D8; /* Sage */
-  --stage-3: #EBDCD3; /* Clay */
-  --stage-4: #D9DEE8; /* Blue-gray */
-
-  /* Focus */
-  --color-focus: #0F3D2E;
-  --color-focus-on-dark: #FFFFFF;
 }
 
 @media (min-width: 768px) {

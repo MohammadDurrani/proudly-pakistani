@@ -74,7 +74,6 @@ ol {
 .on-dark :focus-visible,
 [data-surface='dark']:focus-visible,
 .chip[aria-current]:focus-visible,
-.scheme-option[aria-pressed='true']:focus-visible,
 .btn-primary:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
@@ -154,22 +153,21 @@ ol {
 
 .wordmark {
   display: inline-flex;
-  align-items: baseline;
-  gap: var(--space-2);
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 1.125rem;
-  letter-spacing: -0.025em;
-  line-height: 1.1;
+  align-items: center;
   color: var(--color-primary);
   text-decoration: none;
-  white-space: nowrap;
-  padding-block: var(--space-2);
+  flex-shrink: 0;
+  padding-block: var(--space-1);
+}
+
+.wordmark-svg {
+  width: auto;
+  height: 26px;
 }
 
 @media (min-width: 768px) {
-  .wordmark {
-    font-size: 1.25rem;
+  .wordmark-svg {
+    height: 32px;
   }
 }
 
@@ -223,90 +221,10 @@ ol {
   background-color: var(--color-primary);
 }
 
-/* Color scheme segmented control */
-.scheme-switcher {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-divider);
-  background-color: var(--color-surface);
-  gap: 2px;
-  flex-shrink: 0;
-}
-
-.scheme-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: var(--radius-pill);
-  background: transparent;
-  color: var(--color-secondary);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background-color var(--duration-fade) ease, color var(--duration-fade) ease;
-}
-
-@media (max-width: 419px) {
-  .scheme-option {
-    padding: 0 8px;
-    gap: 5px;
-  }
-
-  .scheme-label-full {
-    display: none;
-  }
-
-  .scheme-label-short {
-    display: inline;
-  }
-}
-
-@media (min-width: 420px) {
-  .scheme-label-full {
-    display: inline;
-  }
-
-  .scheme-label-short {
-    display: none;
-  }
-}
-
 @media (max-width: 350px) {
-  .wordmark {
-    font-size: 1rem;
+  .wordmark-svg {
+    height: 22px;
   }
-}
-
-.scheme-option:hover {
-  color: var(--color-ink);
-}
-
-.scheme-option[aria-pressed='true'] {
-  background-color: var(--color-primary);
-  color: var(--color-primary-ink);
-}
-
-.scheme-swatch {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  flex-shrink: 0;
-  border: 1px solid rgba(255, 255, 255, 0.45);
-}
-
-.scheme-swatch--indigo {
-  background-color: #1F2A5C;
-}
-
-.scheme-swatch--green {
-  background-color: #0F3D2E;
 }
 
 /* Mobile Bottom Tab Bar */
@@ -392,6 +310,25 @@ ol {
   justify-content: space-between;
   align-items: center;
   gap: var(--space-2) var(--space-6);
+}
+
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.footer-logo-link {
+  display: inline-flex;
+  align-items: center;
+  color: var(--color-primary);
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.footer-mark {
+  width: 24px;
+  height: 24px;
 }
 
 /* Stage background helper */

@@ -8,7 +8,7 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 
 ## Chunk Checklist
 - [x] Chunk 1: Brief, handoff file, branch.
-- [ ] Chunk 2: Single colour scheme and design tokens.
+- [x] Chunk 2: Single colour scheme and design tokens.
 - [ ] Chunk 3: Left rail, then the circle transition.
 - [ ] Chunk 4: Demo catalog and the production exclusion.
 - [ ] Chunk 5: Store page, search, filters and shelves.
@@ -20,12 +20,13 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 - Created `redesign` branch.
 - Saved full brief to `REDESIGN_BRIEF.md`.
 - Created `HANDOFF.md` with chunk checklist and decisions.
+- **Chunk 2**: Removed the Ajrak / Paper theme switcher UI, CSS, inline boot script, and module theme-switching logic. Consolidated `src/styles/tokens.css` to a single colour scheme (`#F7F7F4` canvas, `#181B2B` ink, `#1F2A5C` indigo) with bold product stage tokens (marigold `#F2C14E`, rose `#E9A69A`, sage `#B9CDB0`, periwinkle `#B9C3E8`) and section colour tokens (Store `#1F2A5C`, Magazine `#9E2B25`, Learn `#0F3D2E`, Tools `#D89B1D`). Committed pre-existing `BrandMark.astro` and `public/brand/` assets so `redesign` builds cleanly from a fresh clone.
 
 ## In Progress
-- None (ready to start Chunk 2).
+- None (ready to start Chunk 3).
 
 ## Next Step
-- Chunk 2: Remove the Ajrak / Paper theme switcher and its inline/module script; consolidate `src/styles/tokens.css` to the single colour scheme with bold stage tokens (`#F2C14E`, `#E9A69A`, `#B9CDB0`, `#B9C3E8`); update `src/components/Masthead.astro`, `src/layouts/BaseLayout.astro`, and `src/styles/global.css`. Run `npm run check` and `npm run build`, update `HANDOFF.md`, commit and push.
+- Chunk 3: Build `src/components/LeftRail.astro` replacing `Masthead.astro` and `MobileBottomNav.astro` on all screens (44px wide, expanding to 72px on hover/focus as an overlay, touch stays 44px, short-screen rotated-word mode, "PP" home link at top, no YouTube tab). Add the ~500ms circle-expand-and-reveal transition tied to Astro's client router without breaking product view transitions, respecting `prefers-reduced-motion`, modified clicks, and Back/Forward.
 
 ## Decisions Made
 - Pre-existing uncommitted files in the working tree at start of session (`public/brand/`, `public/apple-touch-icon.png`, `public/favicon.*`, `public/site.webmanifest`, `src/components/BrandMark.astro`, and small edits to `Masthead.astro`, `BaseLayout.astro`, `global.css`) were left intact and not bundled into the Chunk 1 commit.
