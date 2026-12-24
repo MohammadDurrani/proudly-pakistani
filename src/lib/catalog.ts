@@ -1,15 +1,20 @@
 import {
-  categories,
-  products,
+  categories as baseCategories,
+  products as baseProducts,
   type CategoryRecord,
   type IllustrationKey,
   type ProductRecord,
 } from '../data/catalog';
+import { demoDepartments, demoProducts } from '../data/demo-catalog';
 import { featuredProductSlugs } from '../data/sourced-products';
 
 const RESERVED_CATEGORY_IDS = new Set(['all']);
 
+export const isDemoCatalogEnabled = (): boolean =>
+  import.meta.env.PUBLIC_DEMO_CATALOG === 'true';
+
 export interface ValidatedCatalog {
+  isDemoMode: boolean;
   categories: CategoryRecord[];
   activeCategories: CategoryRecord[];
   categoryMap: Map<string, CategoryRecord>;
@@ -26,16 +31,26 @@ export interface CatalogSummary {
   hasAnyDemo: boolean;
 }
 
-let cachedCatalog: ValidatedCatalog | null = null;
+const cachedByMode = new Map<boolean, ValidatedCatalog>();
 
 export function getValidatedCatalog(): ValidatedCatalog {
-  if (cachedCatalog) {
-    return cachedCatalog;
+  const isDemoMode = isDemoCatalogEnabled();
+  const cached = cachedByMode.get(isDemoMode);
+  if (cached) {
+    return cached;
   }
+
+  const allCategories: CategoryRecord[] = isDemoMode
+    ? [...baseCategories, ...demoDepartments.filter((d) => !baseCategories.some((b) => b.id === d.id))]
+    : [...baseCategories];
+
+  const allProducts: ProductRecord[] = isDemoMode
+    ? [...baseProducts, ...demoProducts]
+    : baseProducts.filter((product) => !product.isDemo);
 
   const categoryMap = new Map<string, CategoryRecord>();
 
-  for (const category of categories) {
+  for (const category of allCategories) {
     const id = category.id.trim();
     if (!id) {
       throw new Error(
@@ -65,28 +80,29 @@ export function getValidatedCatalog(): ValidatedCatalog {
 
   const seenSlugs = new Set<string>();
   const populatedCategoryIds = new Set<string>();
-  const publishedProducts = products.filter((product) => !product.isDemo);
+  const publishedProducts = allProducts.filter((product) => !product.isDemo);
 
-  for (const product of products) {
+  for (const product of allProducts) {
     const slug = product.slug.trim();
     if (!slug) {
       throw new Error(
-        `Catalog validation error in src/data/catalog.ts: Product "${product.name}" has an empty slug.`
+        `Catalog validation error: Product "${product.name}" has an empty slug.`
       );
     }
     if (seenSlugs.has(slug)) {
       throw new Error(
-        `Catalog validation error in src/data/catalog.ts: Duplicate product slug "${slug}". Each product slug must be unique.`
+        `Catalog validation error: Duplicate product slug "${slug}". Each product slug must be unique.`
       );
     }
     seenSlugs.add(slug);
 
     if (!categoryMap.has(product.categoryId)) {
       throw new Error(
-        `Catalog validation error in src/data/catalog.ts: Product "${slug}" references undefined categoryId "${product.categoryId}".`
+        `Catalog validation error: Product "${slug}" references undefined categoryId "${product.categoryId}".`
       );
     }
-    if (!product.isDemo) {
+
+    if (isDemoMode || !product.isDemo) {
       populatedCategoryIds.add(product.categoryId);
       const parentId = categoryMap.get(product.categoryId)?.parentId;
       if (parentId) populatedCategoryIds.add(parentId);
@@ -103,20 +119,22 @@ export function getValidatedCatalog(): ValidatedCatalog {
     return product;
   });
 
-  const activeCategories = categories.filter((category) =>
+  const activeCategories = allCategories.filter((category) =>
     populatedCategoryIds.has(category.id)
   );
 
-  cachedCatalog = {
-    categories,
+  const result: ValidatedCatalog = {
+    isDemoMode,
+    categories: allCategories,
     activeCategories,
     categoryMap,
-    products,
-    publishedProducts,
+    products: allProducts,
+    publishedProducts: isDemoMode ? allProducts : publishedProducts,
     featuredProducts,
   };
 
-  return cachedCatalog;
+  cachedByMode.set(isDemoMode, result);
+  return result;
 }
 
 export function getCatalogSummary(items: ProductRecord[]): CatalogSummary {
