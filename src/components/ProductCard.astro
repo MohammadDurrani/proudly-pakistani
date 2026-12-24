@@ -5,6 +5,7 @@ import {
   getProductIllustrationKey,
   getProductStage,
 } from '../lib/catalog';
+import { productPath } from '../lib/catalog-routes';
 import ProductStage from './ProductStage.astro';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
   showIndividualDemoMark?: boolean;
   eagerImage?: boolean;
   headingLevel?: 'h2' | 'h3';
+  dense?: boolean;
 }
 
 const {
@@ -21,27 +23,32 @@ const {
   showIndividualDemoMark = false,
   eagerImage = false,
   headingLevel: Title = 'h2',
+  dense = false,
 } = Astro.props;
 
 const primaryImage = product.images?.[0];
 const stage = getProductStage(product);
 const illustrationKey = getProductIllustrationKey(product, category);
 const priceText = product.price ? formatPkr(product.price.amountPkr) : null;
+const deptId = category.parentId ?? category.id;
 ---
 
 <article
-  class="product-card"
+  class:list={['product-card', { 'product-card--dense': dense }]}
   data-product-card
   data-slug={product.slug}
   data-category={product.categoryId}
-  data-department={category.parentId ?? category.id}
+  data-department={deptId}
+  data-city={(product.city ?? '').toLowerCase()}
+  data-maker={(product.maker ?? '').toLowerCase()}
+  data-price={product.price ? String(product.price.amountPkr) : ''}
   data-name={`${product.name} ${product.size ?? ''}`.toLowerCase()}
-  data-maker={product.maker.toLowerCase()}
   data-category-label={category.label.toLowerCase()}
+  data-is-new={product.isNew ? 'true' : 'false'}
 >
   <a
     class="product-card-link"
-    href={`/products/${product.slug}/`}
+    href={productPath(product.slug)}
     data-catalog-link={product.slug}
   >
     <ProductStage
@@ -55,15 +62,6 @@ const priceText = product.price ? formatPkr(product.price.amountPkr) : null;
     />
 
     <div class="product-card-meta">
-      <div class="product-card-kicker">
-        <span class="product-card-maker">{product.maker}</span>
-        {
-          showIndividualDemoMark && (
-            <span class="product-card-demo-tag">Sample</span>
-          )
-        }
-      </div>
-
       <Title
         class="product-card-title"
         transition:name={`product-title-${product.slug}`}
@@ -71,14 +69,26 @@ const priceText = product.price ? formatPkr(product.price.amountPkr) : null;
         {product.name}
       </Title>
 
-      {
-        (product.size || priceText) && (
-          <p class="product-card-price">
-            {[product.size, product.isDemo && priceText ? `Sample ${priceText}` : priceText]
-              .filter(Boolean).join(' · ')}
-          </p>
-        )
-      }
+      <p class="product-card-maker-city">
+        <span class="product-card-maker">{product.maker}</span>
+        {product.city && (
+          <>
+            <span class="meta-dot" aria-hidden="true">·</span>
+            <span class="product-card-city">{product.city}</span>
+          </>
+        )}
+      </p>
+
+      <div class="product-card-price-row">
+        {priceText ? (
+          <span class="product-card-price">{priceText}</span>
+        ) : (
+          <span class="product-card-price product-card-price--missing">Price unlisted</span>
+        )}
+        {showIndividualDemoMark && (
+          <span class="product-card-demo-tag">Demo</span>
+        )}
+      </div>
     </div>
   </a>
 </article>
@@ -88,7 +98,7 @@ const priceText = product.price ? formatPkr(product.price.amountPkr) : null;
     display: flex;
     flex-direction: column;
     min-width: 0;
-    scroll-margin-top: 92px;
+    scroll-margin-top: 96px;
   }
 
   .product-card[hidden] {
@@ -98,15 +108,21 @@ const priceText = product.price ? formatPkr(product.price.amountPkr) : null;
   .product-card-link {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: 8px;
     text-decoration: none;
     color: inherit;
     border-radius: var(--radius-tile);
-    scroll-margin-top: 92px;
+    scroll-margin-top: 96px;
+    height: 100%;
   }
 
   .product-card-stage {
-    transition: transform 220ms var(--ease-editorial);
+    aspect-ratio: 1 / 1;
+    transition: transform 180ms var(--ease-editorial);
+  }
+
+  .product-card--dense .product-card-stage.product-stage--contain {
+    padding: 10%;
   }
 
   @media (hover: hover) and (pointer: fine) {
@@ -121,50 +137,21 @@ const priceText = product.price ? formatPkr(product.price.amountPkr) : null;
 
   .product-card-link:focus-visible {
     outline: 2px solid var(--color-focus);
-    outline-offset: 4px;
+    outline-offset: 3px;
   }
 
   .product-card-meta {
     display: flex;
     flex-direction: column;
-    gap: 3px;
+    gap: 2px;
     min-width: 0;
-  }
-
-  .product-card-kicker {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-2);
-    min-width: 0;
-  }
-
-  .product-card-maker {
-    font-size: 0.8125rem;
-    font-weight: 500;
-    color: var(--color-secondary);
-    line-height: 1.3;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .product-card-demo-tag {
-    flex-shrink: 0;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--color-highlight-ink);
-    background-color: var(--color-highlight);
-    padding: 1px 6px;
-    border-radius: 4px;
-    line-height: 1.35;
   }
 
   .product-card-title {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: 1.0625rem;
-    line-height: 1.25;
+    font-size: 0.9375rem;
+    line-height: 1.24;
     letter-spacing: -0.015em;
     color: var(--color-ink);
     display: -webkit-box;
@@ -174,17 +161,63 @@ const priceText = product.price ? formatPkr(product.price.amountPkr) : null;
     transition: color var(--duration-fade) ease;
   }
 
-  @media (min-width: 768px) {
-    .product-card-title {
-      font-size: 1.125rem;
-    }
+  .product-card-maker-city {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+    color: var(--color-secondary);
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .product-card-maker {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .product-card-city {
+    flex-shrink: 0;
+  }
+
+  .meta-dot {
+    flex-shrink: 0;
+    opacity: 0.6;
+  }
+
+  .product-card-price-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-top: 2px;
   }
 
   .product-card-price {
     font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--color-ink);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .product-card-price--missing {
     font-weight: 500;
     color: var(--color-secondary);
-    line-height: 1.35;
-    margin-top: 1px;
+    font-style: italic;
+  }
+
+  .product-card-demo-tag {
+    flex-shrink: 0;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--color-highlight-ink);
+    background-color: var(--color-highlight);
+    padding: 1px 5px;
+    border-radius: 4px;
+    line-height: 1.3;
   }
 </style>

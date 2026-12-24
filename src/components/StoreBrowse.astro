@@ -1,0 +1,991 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProductCard from './ProductCard.astro';
+import type { CategoryRecord } from '../data/catalog';
+import { getValidatedCatalog } from '../lib/catalog';
+import { catalogPath, categoryPath } from '../lib/catalog-routes';
+
+interface Props {
+  scope?: CategoryRecord;
+}
+
+const { scope } = Astro.props;
+const { activeCategories, categoryMap, publishedProducts, isDemoMode } = getValidatedCatalog();
+const departments = activeCategories.filter((category) => !category.parentId);
+const parent = scope?.parentId ? categoryMap.get(scope.parentId) : undefined;
+
+const scopedProducts = scope
+  ? publishedProducts.filter(
+      (p) => p.categoryId === scope.id || categoryMap.get(p.categoryId)?.parentId === scope.id
+    )
+  : publishedProducts;
+
+const cities = Array.from(
+  new Set(scopedProducts.map((p) => p.city).filter((c): c is string => Boolean(c)))
+).sort((a, b) => a.localeCompare(b));
+
+const makers = Array.from(new Set(scopedProducts.map((p) => p.maker))).sort((a, b) =>
+  a.localeCompare(b)
+);
+
+// Shelves (shown on /store/ root when not actively filtering)
+const under500 = scopedProducts.filter((p) => p.price && p.price.amountPkr <= 500).slice(0, 12);
+const newThisWeek = scopedProducts.filter((p) => p.isNew).slice(0, 12);
+const madeInSialkot = scopedProducts
+  .filter((p) => p.city?.toLowerCase() === 'sialkot')
+  .slice(0, 12);
+const forYourKitchen = scopedProducts
+  .filter((p) => {
+    const cat = categoryMap.get(p.categoryId);
+    const dept = cat?.parentId ?? cat?.id;
+    return dept === 'kitchen' || dept === 'home-kitchen' || p.categoryId === 'cookware';
+  })
+  .slice(0, 12);
+
+const shelves = [
+  { id: 'under-500', title: 'Under Rs 500', href: `${catalogPath}?price=under-500`, items: under500 },
+  { id: 'new-week', title: 'New this week', href: `${catalogPath}?sort=featured`, items: newThisWeek },
+  { id: 'sialkot', title: 'Made in Sialkot', href: `${catalogPath}?city=sialkot`, items: madeInSialkot },
+  { id: 'kitchen', title: 'For your kitchen', href: `${catalogPath}?dept=${departments.some((d) => d.id === 'kitchen') ? 'kitchen' : 'home-kitchen'}`, items: forYourKitchen },
+].filter((s) => s.items.length > 0);
+
+const promoSlides = isDemoMode
+  ? [
+      {
+        eyebrow: 'Demo collection',
+        title: 'Everything made in Sialkot.',
+        copy: 'Hand-stitched match balls, seasoned willow bats, and precision steel built for the world.',
+        href: `${catalogPath}?city=sialkot`,
+        cta: 'Shop Sialkot',
+        bg: '#1F2A5C',
+        ink: '#FCFCF8',
+        accent: '#F2C14E',
+      },
+      {
+        eyebrow: 'Demo collection',
+        title: 'Everyday goods under Rs 500.',
+        copy: 'Spices, soaps, pocket notebooks, and kitchen staples at honest local prices.',
+        href: `${catalogPath}?price=under-500`,
+        cta: 'Explore under Rs 500',
+        bg: '#F2C14E',
+        ink: '#181B2B',
+        accent: '#1F2A5C',
+      },
+      {
+        eyebrow: 'Demo collection',
+        title: 'Built for the Pakistani kitchen.',
+        copy: 'Steel tiffins, cast iron tawas, Wazirabad knives, and terracotta water jugs.',
+        href: `${catalogPath}?dept=kitchen`,
+        cta: 'Browse Kitchen',
+        bg: '#0F3D2E',
+        ink: '#FCFCF8',
+        accent: '#E9A69A',
+      },
+    ]
+  : [
+      {
+        eyebrow: 'Proudly Pakistani Store',
+        title: 'Real goods, checked locally.',
+        copy: 'Verified made-in-Pakistan pantry staples and cookware with transparent origin notes.',
+        href: `${catalogPath}#catalog-results`,
+        cta: 'Browse catalog',
+        bg: '#1F2A5C',
+        ink: '#FCFCF8',
+        accent: '#F2C14E',
+      },
+    ];
+
+const heading = scope?.label ?? 'Store';
+const description =
+  scope?.description ??
+  'Shop goods made in Pakistan across departments, makers, and cities.';
+const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(--stage-4)'];
+---
+
+<BaseLayout
+  title={`${heading} · Proudly Pakistani`}
+  description={description}
+  activeSection="store"
+>
+  {isDemoMode && (
+    <div class="demo-banner" role="status">
+      <div class="container demo-banner-inner">
+        <strong>Demo catalog</strong>
+        <span>Showing fictional preview products alongside verified listings. Not for sale.</span>
+      </div>
+    </div>
+  )}
+
+  <section class="store-sticky-bar" aria-label="Search and department browsing" data-sticky-controls>
+    <div class="container store-sticky-inner">
+      <div class="store-search-wrap">
+        <label class="sr-only" for="catalog-search">Search store</label>
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" />
+          <line x1="16.5" y1="16.5" x2="21" y2="21" />
+        </svg>
+        <input
+          id="catalog-search"
+          class="store-search-input"
+          type="search"
+          name="q"
+          placeholder="Search products, makers, or cities"
+          autocomplete="off"
+          enterkeyhint="search"
+          data-search-input
+        />
+        <button type="button" class="search-clear" aria-label="Clear search" hidden data-search-clear>
+          ×
+        </button>
+      </div>
+
+      <div class="store-dept-select-wrap">
+        <label class="sr-only" for="dept-top-select">Department</label>
+        <select id="dept-top-select" class="store-select" data-filter-dept>
+          <option value="">All departments</option>
+          {departments.map((dept) => (
+            <option value={dept.id}>{dept.label}</option>
+          ))}
+        </select>
+      </div>
+
+      <button type="button" class="mobile-filter-trigger" data-filter-open>
+        Filters
+        <span class="filter-badge" hidden data-filter-badge></span>
+      </button>
+    </div>
+  </section>
+
+  {!scope && (
+    <div class="store-discovery" data-store-discovery>
+      <section class="container store-promo-section" aria-label="Featured collections">
+        <div class="promo-carousel" data-promo-carousel>
+          {promoSlides.map((slide, idx) => (
+            <div
+              class="promo-slide"
+              data-promo-slide
+              hidden={idx !== 0}
+              aria-hidden={idx !== 0 ? 'true' : 'false'}
+              style={`background-color: ${slide.bg}; color: ${slide.ink}; --promo-accent: ${slide.accent};`}
+            >
+              <div class="promo-slide-body">
+                <p class="promo-eyebrow">{slide.eyebrow}</p>
+                <h1 class="promo-title">{slide.title}</h1>
+                <p class="promo-copy">{slide.copy}</p>
+                <a class="promo-cta" href={slide.href}>{slide.cta}</a>
+              </div>
+              <div class="promo-shape" aria-hidden="true"></div>
+            </div>
+          ))}
+
+          {promoSlides.length > 1 && (
+            <div class="promo-controls" role="group" aria-label="Collection slider controls">
+              <button type="button" class="promo-btn" data-promo-prev aria-label="Previous collection">Prev</button>
+              <div class="promo-dots">
+                {promoSlides.map((slide, idx) => (
+                  <button
+                    type="button"
+                    class="promo-dot"
+                    data-promo-dot
+                    aria-label={`Show slide ${idx + 1}: ${slide.title}`}
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                  ></button>
+                ))}
+              </div>
+              <button type="button" class="promo-btn" data-promo-next aria-label="Next collection">Next</button>
+              <button type="button" class="promo-btn promo-btn--toggle" data-promo-toggle aria-pressed="false">Pause</button>
+            </div>
+          )}
+        </div>
+      </section>
+
+      <section class="container store-dept-tiles-section" aria-labelledby="dept-tiles-heading">
+        <div class="store-section-head">
+          <h2 id="dept-tiles-heading">Shop by department</h2>
+        </div>
+        <ul class="dept-tiles-grid">
+          {departments.map((dept, i) => (
+            <li>
+              <a
+                class="dept-tile"
+                href={categoryPath(dept.id)}
+                style={`--tile-bg: ${stageCycle[i % stageCycle.length]};`}
+              >
+                <span class="dept-tile-label">{dept.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {shelves.map((shelf) => (
+        <section class="container store-shelf-section" aria-labelledby={`shelf-${shelf.id}`}>
+          <div class="store-section-head">
+            <h2 id={`shelf-${shelf.id}`}>{shelf.title}</h2>
+            <a class="shelf-see-all" href={shelf.href}>See all</a>
+          </div>
+          <div class="shelf-scroller">
+            {shelf.items.map((product) => (
+              <div class="shelf-item">
+                <ProductCard
+                  product={product}
+                  category={categoryMap.get(product.categoryId)!}
+                  headingLevel="h3"
+                  dense
+                  showIndividualDemoMark={isDemoMode && product.isDemo}
+                />
+              </div>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  )}
+
+  {scope && (
+    <header class="container scope-header">
+      <nav class="scope-breadcrumb" aria-label="Breadcrumb">
+        <a href={catalogPath}>Store</a>
+        {parent && (
+          <>
+            <span aria-hidden="true">/</span>
+            <a href={categoryPath(parent.id)}>{parent.label}</a>
+          </>
+        )}
+      </nav>
+      <h1 class="scope-title">{heading}</h1>
+      {scope.description && <p class="scope-desc">{scope.description}</p>}
+    </header>
+  )}
+
+  <section id="catalog-results" class="container store-results-section" aria-label="All products">
+    <div class="store-results-bar">
+      <div class="desktop-filters" aria-label="Filter and sort products">
+        <select class="store-select store-select--compact" data-filter-price aria-label="Filter by price">
+          <option value="">Any price</option>
+          <option value="under-500">Under Rs 500</option>
+          <option value="500-1500">Rs 500 – 1,500</option>
+          <option value="1500-3000">Rs 1,500 – 3,000</option>
+          <option value="over-3000">Over Rs 3,000</option>
+          <option value="unlisted">Price unlisted</option>
+        </select>
+
+        {cities.length > 0 && (
+          <select class="store-select store-select--compact" data-filter-city aria-label="Filter by city">
+            <option value="">All cities</option>
+            {cities.map((city) => (
+              <option value={city.toLowerCase()}>{city}</option>
+            ))}
+          </select>
+        )}
+
+        <select class="store-select store-select--compact" data-filter-maker aria-label="Filter by maker">
+          <option value="">All makers</option>
+          {makers.map((maker) => (
+            <option value={maker.toLowerCase()}>{maker}</option>
+          ))}
+        </select>
+
+        <select class="store-select store-select--compact" data-filter-sort aria-label="Sort products">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to high</option>
+          <option value="price-desc">Price: High to low</option>
+          <option value="name-asc">Name: A to Z</option>
+        </select>
+
+        <button type="button" class="filter-reset-link" data-reset-filters>Reset</button>
+      </div>
+
+      <p class="result-count" aria-live="polite" aria-atomic="true" data-result-count>
+        {scopedProducts.length} {scopedProducts.length === 1 ? 'product' : 'products'}
+      </p>
+    </div>
+
+    <div class="dense-product-grid" data-product-grid data-flat-grid="true">
+      {scopedProducts.map((product, idx) => (
+        <ProductCard
+          product={product}
+          category={categoryMap.get(product.categoryId)!}
+          eagerImage={idx < 8}
+          headingLevel="h3"
+          dense
+          showIndividualDemoMark={isDemoMode && product.isDemo}
+        />
+      ))}
+    </div>
+
+    <div class="load-more-wrap" hidden data-load-more-wrap>
+      <button type="button" class="load-more-btn" data-load-more>Load more</button>
+    </div>
+
+    <div class="empty-state" hidden data-empty-state>
+      <p class="empty-state-title">No products match those filters</p>
+      <p class="empty-state-copy">Try clearing your search or widening price, city, or maker filters.</p>
+      <button type="button" class="btn-primary" data-reset-filters>Reset all filters</button>
+    </div>
+  </section>
+
+  <!-- Mobile Filter Sheet -->
+  <dialog class="filter-sheet" data-filter-sheet aria-label="Filter and sort products">
+    <div class="filter-sheet-head">
+      <h2>Filters &amp; sort</h2>
+      <button type="button" class="filter-sheet-close" data-filter-close aria-label="Close filters">Done</button>
+    </div>
+    <div class="filter-sheet-body">
+      <label class="sheet-field">
+        <span>Department</span>
+        <select class="store-select" data-filter-dept>
+          <option value="">All departments</option>
+          {departments.map((dept) => (
+            <option value={dept.id}>{dept.label}</option>
+          ))}
+        </select>
+      </label>
+
+      <label class="sheet-field">
+        <span>Price</span>
+        <select class="store-select" data-filter-price>
+          <option value="">Any price</option>
+          <option value="under-500">Under Rs 500</option>
+          <option value="500-1500">Rs 500 – 1,500</option>
+          <option value="1500-3000">Rs 1,500 – 3,000</option>
+          <option value="over-3000">Over Rs 3,000</option>
+          <option value="unlisted">Price unlisted</option>
+        </select>
+      </label>
+
+      {cities.length > 0 && (
+        <label class="sheet-field">
+          <span>City</span>
+          <select class="store-select" data-filter-city>
+            <option value="">All cities</option>
+            {cities.map((city) => (
+              <option value={city.toLowerCase()}>{city}</option>
+            ))}
+          </select>
+        </label>
+      )}
+
+      <label class="sheet-field">
+        <span>Maker</span>
+        <select class="store-select" data-filter-maker>
+          <option value="">All makers</option>
+          {makers.map((maker) => (
+            <option value={maker.toLowerCase()}>{maker}</option>
+          ))}
+        </select>
+      </label>
+
+      <label class="sheet-field">
+        <span>Sort</span>
+        <select class="store-select" data-filter-sort>
+          <option value="featured">Featured</option>
+          <option value="price-asc">Price: Low to high</option>
+          <option value="price-desc">Price: High to low</option>
+          <option value="name-asc">Name: A to Z</option>
+        </select>
+      </label>
+
+      <button type="button" class="sheet-reset" data-reset-filters>Reset all filters</button>
+    </div>
+  </dialog>
+</BaseLayout>
+
+<style>
+  .demo-banner {
+    background-color: var(--section-tools);
+    color: var(--section-tools-ink);
+    font-size: 0.8125rem;
+    padding-block: 6px;
+  }
+
+  .demo-banner-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+  }
+
+  /* Sticky Search Bar */
+  .store-sticky-bar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background-color: var(--color-canvas);
+    border-bottom: 1px solid var(--color-divider);
+    padding-block: 10px;
+  }
+
+  .store-sticky-inner {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .store-search-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 14px;
+    width: 18px;
+    height: 18px;
+    color: var(--color-secondary);
+    pointer-events: none;
+  }
+
+  .store-search-input {
+    width: 100%;
+    height: 46px;
+    padding: 0 38px 0 42px;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 1rem;
+  }
+
+  .store-search-input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 6px;
+    width: 32px;
+    height: 32px;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+    font-size: 1.25rem;
+    cursor: pointer;
+  }
+
+  .store-dept-select-wrap {
+    display: none;
+    flex: 0 0 210px;
+  }
+
+  @media (min-width: 768px) {
+    .store-dept-select-wrap {
+      display: block;
+    }
+  }
+
+  .store-select {
+    width: 100%;
+    height: 46px;
+    padding: 0 12px;
+    border: 1.5px solid var(--color-divider);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .store-select--compact {
+    width: auto;
+    min-width: 138px;
+    height: 38px;
+    font-size: 0.875rem;
+  }
+
+  .mobile-filter-trigger {
+    flex: 0 0 auto;
+    height: 46px;
+    padding: 0 14px;
+    border: 1.5px solid var(--color-ink);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-weight: 700;
+    font-size: 0.875rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+
+  @media (min-width: 900px) {
+    .mobile-filter-trigger {
+      display: none;
+    }
+  }
+
+  .filter-badge {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    background-color: var(--color-primary);
+    color: var(--color-primary-ink);
+    font-size: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Promo Area */
+  .store-discovery[hidden] {
+    display: none;
+  }
+
+  .store-promo-section {
+    padding-top: var(--space-4);
+  }
+
+  .promo-carousel {
+    position: relative;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .promo-slide {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: 220px;
+    padding: var(--space-6);
+    overflow: hidden;
+  }
+
+  .promo-slide[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .promo-slide {
+      min-height: 270px;
+      padding: var(--space-8) var(--space-12);
+    }
+  }
+
+  .promo-slide-body {
+    position: relative;
+    z-index: 2;
+    max-width: 52ch;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .promo-eyebrow {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.9;
+  }
+
+  .promo-title {
+    font: 700 clamp(1.75rem, 4.4vw, 3.25rem)/1.02 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .promo-copy {
+    font-size: 1rem;
+    line-height: 1.45;
+    max-width: 44ch;
+    opacity: 0.92;
+  }
+
+  .promo-cta {
+    align-self: flex-start;
+    margin-top: 6px;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 20px;
+    border-radius: var(--radius-control);
+    background-color: var(--promo-accent);
+    color: #181B2B;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+
+  .promo-shape {
+    position: absolute;
+    right: -60px;
+    top: -60px;
+    width: 280px;
+    height: 280px;
+    border-radius: 50%;
+    background-color: var(--promo-accent);
+    opacity: 0.22;
+    pointer-events: none;
+  }
+
+  .promo-controls {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px var(--space-4);
+    background-color: var(--color-ink);
+    color: #FCFCF8;
+  }
+
+  .promo-btn {
+    border: 1px solid rgba(252, 252, 248, 0.35);
+    background: transparent;
+    color: #FCFCF8;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 32px;
+  }
+
+  .promo-btn--toggle {
+    margin-left: auto;
+  }
+
+  .promo-dots {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .promo-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(252, 252, 248, 0.38);
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .promo-dot[aria-pressed='true'] {
+    background: #F2C14E;
+    transform: scale(1.2);
+  }
+
+  /* Department Tiles */
+  .store-dept-tiles-section,
+  .store-shelf-section {
+    padding-top: var(--space-8);
+  }
+
+  .store-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: var(--space-3);
+  }
+
+  .store-section-head h2 {
+    font: 700 clamp(1.25rem, 2.6vw, 1.75rem)/1.12 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .shelf-see-all {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-primary);
+    text-underline-offset: 3px;
+  }
+
+  .dept-tiles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  @media (min-width: 640px) {
+    .dept-tiles-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dept-tiles-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+  }
+
+  .dept-tile {
+    display: flex;
+    align-items: flex-end;
+    min-height: 76px;
+    padding: 12px;
+    border-radius: var(--radius-tile);
+    background-color: var(--tile-bg);
+    color: var(--color-ink);
+    text-decoration: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.15;
+    transition: transform 160ms var(--ease-editorial);
+  }
+
+  .dept-tile:hover {
+    transform: translateY(-2px);
+  }
+
+  /* Horizontal Shelves */
+  .shelf-scroller {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(156px, 44%);
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    scroll-snap-type: x proximity;
+  }
+
+  @media (min-width: 640px) {
+    .shelf-scroller {
+      grid-auto-columns: minmax(170px, 28%);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .shelf-scroller {
+      grid-auto-columns: minmax(185px, 16.5%);
+    }
+  }
+
+  .shelf-item {
+    scroll-snap-align: start;
+  }
+
+  /* Scope header */
+  .scope-header {
+    padding-top: var(--space-6);
+  }
+
+  .scope-breadcrumb {
+    display: flex;
+    gap: 8px;
+    font-size: 0.875rem;
+    color: var(--color-secondary);
+    margin-bottom: 8px;
+  }
+
+  .scope-title {
+    font: 700 clamp(2rem, 4.5vw, 3.25rem)/1.02 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+
+  .scope-desc {
+    margin-top: 6px;
+    color: var(--color-secondary);
+    max-width: 52ch;
+  }
+
+  /* Results bar & dense grid */
+  .store-results-section {
+    padding-top: var(--space-8);
+  }
+
+  .store-results-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-divider);
+    margin-bottom: var(--space-4);
+  }
+
+  .desktop-filters {
+    display: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  @media (min-width: 900px) {
+    .desktop-filters {
+      display: flex;
+    }
+  }
+
+  .filter-reset-link {
+    border: 0;
+    background: transparent;
+    color: var(--color-primary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    padding: 6px 8px;
+  }
+
+  .result-count {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dense-product-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 10px;
+  }
+
+  @media (min-width: 640px) {
+    .dense-product-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px 14px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .dense-product-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 24px 16px;
+    }
+  }
+
+  @media (min-width: 1320px) {
+    .dense-product-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 26px 16px;
+    }
+  }
+
+  .dense-product-grid[hidden] {
+    display: none;
+  }
+
+  .load-more-wrap {
+    display: flex;
+    justify-content: center;
+    padding-top: var(--space-8);
+  }
+
+  .load-more-wrap[hidden] {
+    display: none;
+  }
+
+  .load-more-btn {
+    min-height: 48px;
+    padding: 0 28px;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-control);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  .load-more-btn:hover {
+    background-color: var(--color-ink);
+    color: #FCFCF8;
+  }
+
+  .empty-state {
+    padding-block: var(--space-12);
+    max-width: 40ch;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .empty-state[hidden] {
+    display: none;
+  }
+
+  .empty-state-title {
+    font: 700 1.375rem/1.2 var(--font-display);
+  }
+
+  .empty-state-copy {
+    color: var(--color-secondary);
+  }
+
+  .btn-primary {
+    min-height: 44px;
+    padding: 0 18px;
+    border: 0;
+    border-radius: var(--radius-control);
+    background-color: var(--color-primary);
+    color: var(--color-primary-ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Mobile Filter Sheet */
+  .filter-sheet {
+    width: min(92vw, 400px);
+    max-height: 86dvh;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    box-shadow: 0 24px 64px rgba(24, 27, 43, 0.32);
+  }
+
+  .filter-sheet::backdrop {
+    background: rgba(24, 27, 43, 0.55);
+  }
+
+  .filter-sheet-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .filter-sheet-head h2 {
+    font: 700 1.125rem/1.2 var(--font-display);
+  }
+
+  .filter-sheet-close {
+    border: 0;
+    background: var(--color-primary);
+    color: var(--color-primary-ink);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .filter-sheet-body {
+    padding: 16px 18px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .sheet-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .sheet-reset {
+    margin-top: 6px;
+    min-height: 44px;
+    border: 1.5px solid var(--color-divider);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--color-ink);
+    font-weight: 600;
+    cursor: pointer;
+  }
+</style>

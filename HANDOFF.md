@@ -11,7 +11,7 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 - [x] Chunk 2: Single colour scheme and design tokens.
 - [x] Chunk 3: Left rail, then the circle transition.
 - [x] Chunk 4: Demo catalog and the production exclusion.
-- [ ] Chunk 5: Store page, search, filters and shelves.
+- [x] Chunk 5: Store page, search, filters and shelves.
 - [ ] Chunk 6: Product page and redirects.
 - [ ] Chunk 7: Homepage, then the Tools page.
 - [ ] Chunk 8: QA at 320, 390, 768, 1024 and 1440px, keyboard, reduced motion, short screens, Back/Forward, and proof that the production build has no demo content.
@@ -26,11 +26,13 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 
 - **Chunk 4**: Moved all demo data out of `src/data/catalog.ts` into `src/data/demo-catalog.ts` with 150 fictional products from fictional makers across 12 departments (`grocery`, `kitchen`, `home`, `fashion`, `beauty`, `electronics`, `sports`, `baby`, `stationery`, `crafts`, `tools-hardware`, `pet-care`), PKR prices (with intentional missing prices on ~1 in 19 items to exercise missing-price UI), Pakistani cities, and deterministic inline SVG data-URI illustrations so zero demo files are copied from `public/` in production builds. Also included 3 demo Magazine stories and 3 demo Learn guides. Gated strictly behind `PUBLIC_DEMO_CATALOG=true` in `src/lib/catalog.ts`. Verified: normal production build emits **0 demo dirs (20 total HTML pages)**; demo build emits **150 demo dirs (182 total HTML pages)**.
 
+- **Chunk 5**: Built `/store/` and `/store/category/[category]/` via `src/components/StoreBrowse.astro`. Updated `ProductCard.astro` to dense shopping cards (bold stage image, name, maker, city, PKR price or clean "Price unlisted" fallback, no fake ratings/discounts/arrows). Added sticky search bar with department dropdown, user-controlled rotating promo slider (Prev/Next/dots/Pause, paused for reduced motion), department tiles, horizontal shelves ("Under Rs 500", "New this week", "Made in Sialkot", "For your kitchen"), dense 2→6 column grid with URL-synced filters (`q`, `dept`, `price`, `city`, `maker`, `sort`), mobile `<dialog>` filter sheet, and batched "Load more" pagination (24/batch). Labelled "Demo catalog" when `PUBLIC_DEMO_CATALOG=true`. Updated `LeftRail.astro` Store link to `/store/`.
+
 ## In Progress
-- None (ready to start Chunk 5).
+- None (ready to start Chunk 6).
 
 ## Next Step
-- Chunk 5: Move browse routes to `/store/` and `/store/category/[category]/`; update `LeftRail.astro` Store link to `/store/`; build the full-scale Store experience with large sticky search bar + department browsing beside it, rotating user-controlled promo area for collections, department tiles, horizontal shelves ("Under Rs 500", "New this week", "Made in Sialkot", "For your kitchen"), dense grid (2 cols phones -> 5/6 cols wide screens) with URL-synced filters (department, price, city, maker) + sorting, mobile filter sheet, and batched "Load more" rendering. Label preview "Demo catalog" when `isDemoMode` is true.
+- Chunk 6: Move product detail route to `/store/[slug]/`, redesign it with a large gallery, dedicated buy box (price, date checked, outbound seller link, clean missing-price handling), origin evidence, editorial details, and related product cards. Flip `productPath()` in `src/lib/catalog-routes.ts` to `/store/[slug]/`, remove old `src/pages/products/` routes, update `src/pages/404.astro` link to `/store/`, and add `public/_redirects` for `/products/`, `/products/category/*`, and `/products/*` -> `/store/...` (301).
 
 ## Decisions Made
 - Pre-existing uncommitted files in the working tree at start of session (`public/brand/`, `public/apple-touch-icon.png`, `public/favicon.*`, `public/site.webmanifest`, `src/components/BrandMark.astro`, and small edits to `Masthead.astro`, `BaseLayout.astro`, `global.css`) were left intact and not bundled into the Chunk 1 commit.
