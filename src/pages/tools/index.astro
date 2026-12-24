@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ToolsCards from '../../components/ToolsCards.astro';
 ---
 
 <BaseLayout
@@ -7,33 +8,52 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
   description="Practical tools built for Pakistan — TayziTax, TayziVisa, and Paper Trading."
   activeSection="tools"
 >
-  <section class="container tools-stub" aria-labelledby="tools-heading">
-    <p class="tools-kicker">Tools · Coming soon</p>
-    <h1 id="tools-heading">Useful tools for Pakistan.</h1>
-    <p>Full tools cards will land in Chunk 7.</p>
+  <section class="container tools-page" aria-labelledby="tools-heading">
+    <header class="tools-header">
+      <p class="tools-kicker">Tools</p>
+      <h1 id="tools-heading">Practical tools for everyday decisions.</h1>
+      <p class="tools-lead">
+        Built alongside Proudly Pakistani to simplify taxes, visas, and learning the markets. Links will go live as each tool launches.
+      </p>
+    </header>
+
+    <ToolsCards />
   </section>
 </BaseLayout>
 
 <style>
-  .tools-stub {
-    padding-block: var(--space-12);
+  .tools-page {
+    padding-block: var(--space-8) var(--space-12);
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-8);
+  }
+
+  .tools-header {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 60ch;
   }
 
   .tools-kicker {
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: var(--color-ink);
-    background: var(--section-tools);
     align-self: flex-start;
     padding: 3px 10px;
     border-radius: var(--radius-pill);
+    background-color: var(--section-tools);
+    color: var(--section-tools-ink);
+    font-size: 0.8125rem;
+    font-weight: 700;
   }
 
-  .tools-stub h1 {
-    font: 700 clamp(2.25rem, 5vw, 3.75rem)/1.02 var(--font-display);
+  .tools-header h1 {
+    font: 700 clamp(2.125rem, 5vw, 3.75rem)/1.02 var(--font-display);
     letter-spacing: -0.03em;
+  }
+
+  .tools-lead {
+    font-size: 1.0625rem;
+    line-height: 1.5;
+    color: var(--color-secondary);
   }
 </style>

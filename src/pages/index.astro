@@ -2,269 +2,439 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ProductCard from '../components/ProductCard.astro';
 import ProductStage from '../components/ProductStage.astro';
-import { getProductIllustrationKey, getProductStage, getValidatedCatalog } from '../lib/catalog';
-import { catalogPath, categoryPath } from '../lib/catalog-routes';
+import ToolsCards from '../components/ToolsCards.astro';
+import {
+  formatPkr,
+  getProductIllustrationKey,
+  getProductStage,
+  getValidatedCatalog,
+} from '../lib/catalog';
+import { demoLearnGuides, demoMagazineStories } from '../data/demo-catalog';
+import { catalogPath, productPath } from '../lib/catalog-routes';
 
-const { activeCategories, categoryMap, featuredProducts } = getValidatedCatalog();
-const [lead, ...morePicks] = featuredProducts;
+const { categoryMap, featuredProducts, isDemoMode, publishedProducts } = getValidatedCatalog();
+const [lead, ...restFeatured] = featuredProducts;
 const leadCategory = lead ? categoryMap.get(lead.categoryId) : undefined;
-const departments = activeCategories.filter((category) => !category.parentId);
+const leadStageNum = lead ? getProductStage(lead) : 1;
+
+const storeItems = [
+  ...restFeatured,
+  ...publishedProducts.filter((p) => p.slug !== lead?.slug && !restFeatured.some((r) => r.slug === p.slug)),
+].slice(0, isDemoMode ? 6 : 5);
+
+const magazineStories = isDemoMode ? demoMagazineStories : [];
+const learnGuides = isDemoMode ? demoLearnGuides : [];
+const [leadStory, ...sideStories] = magazineStories;
 ---
 
 <BaseLayout
-  title="Proudly Pakistani · Featured products"
-  description="A hand-picked selection of Pakistani products for your pantry and home."
+  title="Proudly Pakistani · Good things made in Pakistan"
+  description="Everything you want, made in Pakistan — store, magazine, guides, and practical tools."
   activeSection="none"
 >
-  <section class="container home-hero" aria-labelledby="home-heading">
-    <div class="home-intro">
-      <h1 id="home-heading">Good things made in Pakistan.</h1>
-      <p>A hand-picked guide to the brands behind everyday goods.</p>
-      <a class="home-browse" href={catalogPath}>Browse products <span aria-hidden="true">→</span></a>
-    </div>
-
-    {lead && (
-      <article class="headline-product" data-product-card data-slug={lead.slug}>
-        <a href={`/store/${lead.slug}/`} data-catalog-link={lead.slug} class="headline-link">
-          <ProductStage
-            image={lead.images?.[0]}
-            stage={getProductStage(lead)}
-            illustrationKey={getProductIllustrationKey(lead, leadCategory)}
-            transitionName={`product-image-${lead.slug}`}
-            loading="eager"
-            fetchPriority="high"
-            class="headline-stage"
-          />
-          <div class="headline-caption">
-            <div>
-              <p class="feature-label">Featured pick · {lead.maker}</p>
-              <h2 transition:name={`product-title-${lead.slug}`}>{lead.name}</h2>
-              <p class="headline-verdict">{lead.verdict}</p>
-            </div>
-            <span class="headline-arrow" aria-hidden="true">→</span>
-          </div>
-        </a>
-      </article>
-    )}
-  </section>
-
-  {morePicks.length > 0 && (
-    <section class="container home-section" aria-labelledby="featured-heading">
-      <div class="section-heading">
-        <h2 id="featured-heading">More featured products</h2>
+  {isDemoMode && (
+    <div class="demo-banner" role="status">
+      <div class="container demo-banner-inner">
+        <strong>Demo catalog</strong>
+        <span>Preview mode with fictional store items, stories, and guides.</span>
       </div>
-      <div class="featured-grid">
-        {morePicks.map((product) => (
-          <ProductCard product={product} category={categoryMap.get(product.categoryId)!} headingLevel="h3" />
+    </div>
+  )}
+
+  <!-- 1. Full-bleed featured product on its own bold colour -->
+  {lead && (
+    <section
+      class:list={['home-hero-band', `stage-bg-${leadStageNum}`]}
+      aria-labelledby="home-heading"
+    >
+      <div class="container home-hero-inner">
+        <div class="hero-copy">
+          <h1 id="home-heading">Good things made in Pakistan.</h1>
+          <p class="hero-sub">
+            Local makers, real prices, international quality.
+          </p>
+          <div class="hero-actions">
+            <a class="hero-btn-primary" href={catalogPath}>Shop the store</a>
+            <a class="hero-btn-secondary" href={productPath(lead.slug)}>View featured</a>
+          </div>
+        </div>
+
+        <article class="hero-product" data-product-card data-slug={lead.slug}>
+          <a class="hero-product-link" href={productPath(lead.slug)} data-catalog-link={lead.slug}>
+            <ProductStage
+              image={lead.images?.[0]}
+              stage={leadStageNum}
+              illustrationKey={getProductIllustrationKey(lead, leadCategory)}
+              transitionName={`product-image-${lead.slug}`}
+              loading="eager"
+              fetchPriority="high"
+              class="hero-stage"
+            />
+            <div class="hero-product-caption">
+              <span class="hero-maker">{lead.maker}</span>
+              <h2 transition:name={`product-title-${lead.slug}`}>{lead.name}</h2>
+              <span class="hero-price">
+                {lead.price ? formatPkr(lead.price.amountPkr) : 'Price unlisted'}
+              </span>
+            </div>
+          </a>
+        </article>
+      </div>
+    </section>
+  )}
+
+  <!-- 2. Featured store items -->
+  {storeItems.length > 0 && (
+    <section class="container home-section" aria-labelledby="store-heading">
+      <div class="section-head">
+        <h2 id="store-heading">Featured from the Store</h2>
+        <a class="section-link" href={catalogPath}>Visit Store</a>
+      </div>
+      <div class="home-store-grid">
+        {storeItems.map((product) => (
+          <ProductCard
+            product={product}
+            category={categoryMap.get(product.categoryId)!}
+            headingLevel="h3"
+            dense
+            showIndividualDemoMark={isDemoMode && product.isDemo}
+          />
         ))}
       </div>
     </section>
   )}
 
-  <section class="container home-section" aria-labelledby="departments-heading">
-    <div class="section-heading">
-      <h2 id="departments-heading">Browse by department</h2>
+  <!-- 3. Featured magazine stories (1 large, 2 small) — hidden in production if empty -->
+  {leadStory && (
+    <section class="container home-section" aria-labelledby="magazine-heading">
+      <div class="section-head">
+        <h2 id="magazine-heading">Magazine</h2>
+        <a class="section-link" href="/magazine/">Read Magazine</a>
+      </div>
+      <div class="magazine-grid">
+        <article class={`mag-card mag-card--lead stage-bg-${leadStory.stage}`}>
+          <span class="mag-kicker">{leadStory.kicker}</span>
+          <h3>{leadStory.title}</h3>
+          <p>{leadStory.summary}</p>
+          <span class="mag-meta">{leadStory.readTime}</span>
+        </article>
+
+        <div class="mag-side">
+          {sideStories.map((story) => (
+            <article class={`mag-card mag-card--small stage-bg-${story.stage}`}>
+              <span class="mag-kicker">{story.kicker}</span>
+              <h3>{story.title}</h3>
+              <p>{story.summary}</p>
+              <span class="mag-meta">{story.readTime}</span>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- 4. Featured tutorials and guides — hidden in production if empty -->
+  {learnGuides.length > 0 && (
+    <section class="container home-section" aria-labelledby="learn-heading">
+      <div class="section-head">
+        <h2 id="learn-heading">Learn</h2>
+        <a class="section-link" href="/learn/">All guides</a>
+      </div>
+      <div class="learn-grid">
+        {learnGuides.map((guide) => (
+          <article class={`learn-card stage-bg-${guide.stage}`}>
+            <span class="learn-kicker">{guide.kicker}</span>
+            <h3>{guide.title}</h3>
+            <p>{guide.summary}</p>
+            <span class="learn-meta">{guide.duration}</span>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+
+  <!-- 5. Tools cards -->
+  <section class="container home-section" aria-labelledby="tools-heading">
+    <div class="section-head">
+      <h2 id="tools-heading">Tools</h2>
+      <a class="section-link" href="/tools/">All tools</a>
     </div>
-    <ul class="departments-grid">
-      {departments.map((department) => (
-        <li>
-          <a class="department-link" href={categoryPath(department.id)}>
-            <div>
-              <span class="department-name">{department.label}</span>
-              {department.description && <p>{department.description}</p>}
-            </div>
-            <span aria-hidden="true">→</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <ToolsCards />
   </section>
 </BaseLayout>
 
 <style>
-  .home-hero {
-    display: grid;
-    gap: var(--space-8);
+  .demo-banner {
+    background-color: var(--section-tools);
+    color: var(--section-tools-ink);
+    font-size: 0.8125rem;
+    padding-block: 6px;
+  }
+
+  .demo-banner-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    align-items: center;
+  }
+
+  /* 1. Full-bleed Hero */
+  .home-hero-band {
+    width: 100%;
     padding-block: var(--space-8) var(--space-12);
+    color: var(--color-ink);
   }
 
-  .home-intro {
-    align-self: center;
+  @media (min-width: 900px) {
+    .home-hero-band {
+      padding-block: var(--space-12) var(--space-16);
+    }
   }
 
-  .home-intro h1 {
-    max-width: 12ch;
-    font: 700 clamp(2.55rem, 8.4vw, 5.5rem)/0.98 var(--font-display);
+  .home-hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .home-hero-inner {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--space-12);
+    }
+  }
+
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .hero-copy h1 {
+    max-width: 11ch;
+    font: 700 clamp(2.5rem, 7.2vw, 5.5rem)/0.96 var(--font-display);
     letter-spacing: -0.04em;
+    color: var(--color-ink);
   }
 
-  .home-intro p {
-    max-width: 28ch;
-    margin-top: var(--space-4);
-    color: var(--color-secondary);
-    font-size: clamp(1rem, 2vw, 1.1875rem);
+  .hero-sub {
+    font-size: clamp(1.0625rem, 2vw, 1.25rem);
+    max-width: 34ch;
+    color: var(--color-ink);
+    opacity: 0.86;
   }
 
-  .home-browse {
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 6px;
+  }
+
+  .hero-btn-primary,
+  .hero-btn-secondary {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-4);
-    min-height: 46px;
-    margin-top: var(--space-6);
-    padding: 0 var(--space-4);
+    justify-content: center;
+    min-height: 48px;
+    padding: 0 22px;
     border-radius: var(--radius-control);
-    background: var(--color-primary);
-    color: var(--color-primary-ink);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
     text-decoration: none;
-    font-weight: 600;
   }
 
-  .home-browse:hover {
-    background: var(--color-ink);
+  .hero-btn-primary {
+    background-color: var(--color-ink);
+    color: #FCFCF8;
   }
 
-  .headline-link {
-    display: block;
-    overflow: hidden;
+  .hero-btn-secondary {
+    border: 2px solid var(--color-ink);
     color: var(--color-ink);
-    background: var(--color-surface);
-    border: 1px solid var(--color-divider);
-    border-radius: var(--radius-tile);
+    background: transparent;
+  }
+
+  .hero-product-link {
+    display: block;
     text-decoration: none;
+    color: var(--color-ink);
+    border-radius: 14px;
+    overflow: hidden;
+    background-color: rgba(255, 255, 255, 0.72);
+    padding: 14px;
   }
 
-  .headline-product :global(.headline-stage) {
-    aspect-ratio: 1.28;
-    border-radius: 0;
+  .hero-product :global(.hero-stage) {
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
   }
 
-  .headline-product :global(.headline-stage.product-stage--contain) {
-    padding: 3%;
-  }
-
-  .headline-caption {
+  .hero-product-caption {
+    margin-top: 12px;
     display: flex;
-    align-items: center;
+    flex-wrap: wrap;
+    align-items: baseline;
     justify-content: space-between;
-    gap: var(--space-3);
-    padding: var(--space-4);
+    gap: 4px 12px;
   }
 
-  .feature-label {
-    color: var(--color-secondary);
+  .hero-maker {
+    width: 100%;
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 700;
+    opacity: 0.78;
   }
 
-  .headline-caption h2 {
-    margin-top: 2px;
-    font: 700 clamp(1.375rem, 4vw, 2rem)/1.1 var(--font-display);
+  .hero-product-caption h2 {
+    font: 700 clamp(1.25rem, 2.6vw, 1.75rem)/1.12 var(--font-display);
     letter-spacing: -0.02em;
   }
 
-  .headline-verdict {
-    margin-top: var(--space-1);
-    color: var(--color-secondary);
-    font-size: 0.9375rem;
+  .hero-price {
+    font-weight: 700;
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
   }
 
-  .headline-arrow {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border: 1px solid var(--color-divider);
-    border-radius: var(--radius-pill);
-    color: var(--color-primary);
-    font-size: 1.25rem;
+  /* Sections */
+  .home-section {
+    padding-top: var(--space-12);
   }
 
-  .headline-link:hover .headline-arrow {
-    color: var(--color-primary-ink);
-    background: var(--color-primary);
-  }
-
-  .home-section + .home-section {
-    margin-top: var(--space-12);
-  }
-
-  .section-heading {
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding-bottom: 12px;
     margin-bottom: var(--space-4);
-    padding-block: var(--space-3) var(--space-2);
-    border-top: 1px solid var(--color-divider);
+    border-bottom: 1px solid var(--color-divider);
   }
 
-  .section-heading h2 {
-    font: 700 clamp(1.5rem, 3.2vw, 2.25rem)/1.08 var(--font-display);
+  .section-head h2 {
+    font: 700 clamp(1.5rem, 3vw, 2.25rem)/1.08 var(--font-display);
     letter-spacing: -0.025em;
   }
 
-  .featured-grid,
-  .departments-grid {
+  .section-link {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-primary);
+    text-underline-offset: 3px;
+  }
+
+  /* 2. Featured store grid */
+  .home-store-grid {
     display: grid;
-    gap: var(--space-6) var(--space-3);
-  }
-
-  .featured-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 10px;
   }
 
-  .featured-grid :global(.product-card-stage) {
-    aspect-ratio: 1.18;
-    padding: 8%;
+  @media (min-width: 640px) {
+    .home-store-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px 14px;
+    }
   }
 
-  .department-link {
+  @media (min-width: 1024px) {
+    .home-store-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 22px 16px;
+    }
+  }
+
+  /* 3. Magazine (1 large, 2 small) */
+  .magazine-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  @media (min-width: 900px) {
+    .magazine-grid {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 18px;
+    }
+  }
+
+  .mag-side {
+    display: grid;
+    gap: 14px;
+  }
+
+  .mag-card {
+    border-radius: 12px;
+    padding: 22px;
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-    height: 100%;
-    min-height: 80px;
-    padding: var(--space-3) var(--space-4);
-    background: var(--color-tinted-surface);
-    border-radius: var(--radius-tile);
-    text-decoration: none;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--color-ink);
   }
 
-  .department-link:hover {
-    background: var(--color-control-hover);
+  .mag-card--lead {
+    min-height: 280px;
+    justify-content: flex-end;
   }
 
-  .department-name {
-    font: 700 1.125rem/1.2 var(--font-display);
+  .mag-kicker,
+  .learn-kicker {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    opacity: 0.8;
   }
 
-  .department-link p {
-    margin-top: var(--space-1);
-    color: var(--color-secondary);
-    font-size: 0.875rem;
+  .mag-card--lead h3 {
+    font: 700 clamp(1.5rem, 3vw, 2.25rem)/1.08 var(--font-display);
+    letter-spacing: -0.025em;
+  }
+
+  .mag-card--small h3,
+  .learn-card h3 {
+    font: 700 1.25rem/1.18 var(--font-display);
+    letter-spacing: -0.015em;
+  }
+
+  .mag-card p,
+  .learn-card p {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    opacity: 0.9;
+  }
+
+  .mag-meta,
+  .learn-meta {
+    margin-top: 4px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    opacity: 0.78;
+  }
+
+  /* 4. Learn grid */
+  .learn-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 
   @media (min-width: 768px) {
-    .home-hero {
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
-      gap: var(--space-8);
-      padding-block: var(--space-12);
-    }
-
-    .home-intro h1 {
-      font-size: clamp(3.25rem, 6.7vw, 6rem);
-    }
-
-    .headline-product :global(.headline-stage) {
-      aspect-ratio: 1.64;
-    }
-
-    .headline-caption {
-      padding: var(--space-4) var(--space-6);
-    }
-
-    .featured-grid,
-    .departments-grid {
+    .learn-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: var(--space-6);
+      gap: 18px;
     }
+  }
+
+  .learn-card {
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: var(--color-ink);
   }
 </style>

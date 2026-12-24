@@ -1,0 +1,116 @@
+---
+interface ToolItem {
+  id: string;
+  name: string;
+  summary: string;
+  href?: string;
+  accent: string;
+  ink: string;
+}
+
+// URLs intentionally omitted until supplied by the owner.
+const tools: ToolItem[] = [
+  {
+    id: 'tayzitax',
+    name: 'TayziTax',
+    summary: 'Straightforward Pakistani tax filing and salary calculations without the guesswork.',
+    accent: '#1F2A5C',
+    ink: '#FCFCF8',
+  },
+  {
+    id: 'tayzivisa',
+    name: 'TayziVisa',
+    summary: 'Clear checklists and guidance to prepare visa applications from Pakistan.',
+    accent: '#0F3D2E',
+    ink: '#FCFCF8',
+  },
+  {
+    id: 'paper-trading',
+    name: 'Paper Trading',
+    summary: 'Practice buying and selling stocks with virtual funds before risking real money.',
+    accent: '#9E2B25',
+    ink: '#FCFCF8',
+  },
+];
+---
+
+<ul class="tools-grid">
+  {tools.map((tool) => (
+    <li class="tool-card" style={`--tool-accent: ${tool.accent}; --tool-ink: ${tool.ink};`}>
+      <div class="tool-card-top">
+        <span class="tool-badge">{tool.href ? 'Live' : 'Coming soon'}</span>
+      </div>
+      <h3 class="tool-name">{tool.name}</h3>
+      <p class="tool-summary">{tool.summary}</p>
+      {tool.href && (
+        <a class="tool-link" href={tool.href} target="_blank" rel="noopener noreferrer">
+          Open {tool.name}
+        </a>
+      )}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .tools-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  @media (min-width: 768px) {
+    .tools-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+  }
+
+  .tool-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 22px;
+    border-radius: 12px;
+    background-color: var(--tool-accent);
+    color: var(--tool-ink);
+    min-height: 190px;
+  }
+
+  .tool-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tool-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--radius-pill);
+    background-color: var(--section-tools);
+    color: var(--section-tools-ink);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+
+  .tool-name {
+    margin-top: auto;
+    font: 700 clamp(1.375rem, 2.5vw, 1.75rem)/1.1 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .tool-summary {
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    opacity: 0.92;
+  }
+
+  .tool-link {
+    align-self: flex-start;
+    margin-top: 6px;
+    color: var(--tool-ink);
+    font-weight: 700;
+    text-underline-offset: 3px;
+  }
+</style>

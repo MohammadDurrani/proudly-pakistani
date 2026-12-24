@@ -13,7 +13,7 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 - [x] Chunk 4: Demo catalog and the production exclusion.
 - [x] Chunk 5: Store page, search, filters and shelves.
 - [x] Chunk 6: Product page and redirects.
-- [ ] Chunk 7: Homepage, then the Tools page.
+- [x] Chunk 7: Homepage, then the Tools page.
 - [ ] Chunk 8: QA at 320, 390, 768, 1024 and 1440px, keyboard, reduced motion, short screens, Back/Forward, and proof that the production build has no demo content.
 
 ## Done
@@ -30,11 +30,13 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 
 - **Chunk 6**: Created `/store/[slug]/` with large product gallery (keeping `product-image-*` and `product-title-*` view transitions and keyboard arrow navigation), dedicated buy box (price or "Price unlisted", checked date, outbound seller link, clear no-cart note), origin evidence block, editorial details, and related product cards grid. Flipped `productPath()` to `/store/[slug]/`, removed `src/pages/products/`, updated `404.astro` and `index.astro` links, and added `public/_redirects` with 301 redirects for `/products`, `/products/`, `/products/category/*`, and `/products/*` -> `/store/...`.
 
+- **Chunk 7**: Created shared `src/components/ToolsCards.astro` (TayziTax, TayziVisa, Paper Trading — each with name, one-line summary, and "Coming soon" until owner provides URLs). Built full `src/pages/tools/index.astro` using `ToolsCards`. Redesigned `src/pages/index.astro` in exact required order: (1) full-bleed featured product on its own bold stage colour with "Good things made in Pakistan.", (2) featured store items, (3) Magazine (1 large + 2 small, labelled demo placeholders in demo mode, hidden in production), (4) Learn guides (labelled demo placeholders in demo mode, hidden in production), (5) Tools cards. No YouTube block yet.
+
 ## In Progress
-- None (ready to start Chunk 7).
+- None (ready to start Chunk 8).
 
 ## Next Step
-- Chunk 7: Redesign the homepage (`src/pages/index.astro`) in the exact order: (1) full-bleed featured product on its own colour with "Good things made in Pakistan.", (2) featured store items, (3) featured magazine stories (one large, two small — labelled demo placeholders in demo mode, hidden in production), (4) featured tutorials and guides (labelled demo placeholders in demo mode, hidden in production), (5) Tools cards (TayziTax, TayziVisa, Paper Trading — each with name, one line on what it does, and "Coming soon" until URLs are supplied). Build `/tools/` using the same shared `ToolsCards.astro` component. No YouTube block yet.
+- Chunk 8: Run final static verification proving production build contains zero demo content (no `demo-*` routes, no demo strings in `dist/index.html` or `dist/store/index.html`, `_redirects` present, `npm run check` passing) and document QA checklist (320, 390, 768, 1024, 1440px, keyboard navigation, reduced motion, short screens, Back/Forward) in `HANDOFF.md`. Commit and push.
 
 ## Decisions Made
 - Pre-existing uncommitted files in the working tree at start of session (`public/brand/`, `public/apple-touch-icon.png`, `public/favicon.*`, `public/site.webmanifest`, `src/components/BrandMark.astro`, and small edits to `Masthead.astro`, `BaseLayout.astro`, `global.css`) were left intact and not bundled into the Chunk 1 commit.
