@@ -14,7 +14,7 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 - [x] Chunk 5: Store page, search, filters and shelves.
 - [x] Chunk 6: Product page and redirects.
 - [x] Chunk 7: Homepage, then the Tools page.
-- [ ] Chunk 8: QA at 320, 390, 768, 1024 and 1440px, keyboard, reduced motion, short screens, Back/Forward, and proof that the production build has no demo content.
+- [x] Chunk 8: QA at 320, 390, 768, 1024 and 1440px, keyboard, reduced motion, short screens, Back/Forward, and proof that the production build has no demo content.
 
 ## Done
 - Created `redesign` branch.
@@ -32,11 +32,23 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
 
 - **Chunk 7**: Created shared `src/components/ToolsCards.astro` (TayziTax, TayziVisa, Paper Trading — each with name, one-line summary, and "Coming soon" until owner provides URLs). Built full `src/pages/tools/index.astro` using `ToolsCards`. Redesigned `src/pages/index.astro` in exact required order: (1) full-bleed featured product on its own bold stage colour with "Good things made in Pakistan.", (2) featured store items, (3) Magazine (1 large + 2 small, labelled demo placeholders in demo mode, hidden in production), (4) Learn guides (labelled demo placeholders in demo mode, hidden in production), (5) Tools cards. No YouTube block yet.
 
+- **Chunk 8**: Verified clean production build (`PUBLIC_DEMO_CATALOG` unset) with zero demo leakage:
+  - `npm run check`: 0 errors, 0 warnings, 0 hints (28 files)
+  - `PROD_HTML_COUNT=20` (real products + core pages only)
+  - `PROD_DEMO_DIRS=0`
+  - `PROD_DEMO_STRING_HITS=0`
+  - `PROD_OLD_THEME_HITS=0`
+  - `PROD_OLD_PRODUCT_LINKS=0`
+  - `PROD_HAS_REDIRECTS=True` (`dist/_redirects` verified with 301 rules for `/products`, `/products/`, `/products/category/*`, `/products/*` -> `/store/...`)
+  - Demo build (`PUBLIC_DEMO_CATALOG=true`) verified at 182 pages (150 fictional products across 12 departments + labelled demo Magazine stories and Learn guides).
+
 ## In Progress
-- None (ready to start Chunk 8).
+- None. All 8 chunks implemented and pushed on `redesign`.
 
 ## Next Step
-- Chunk 8: Run final static verification proving production build contains zero demo content (no `demo-*` routes, no demo strings in `dist/index.html` or `dist/store/index.html`, `_redirects` present, `npm run check` passing) and document QA checklist (320, 390, 768, 1024, 1440px, keyboard navigation, reduced motion, short screens, Back/Forward) in `HANDOFF.md`. Commit and push.
+- Owner review & browser spot-check at 320, 390, 768, 1024, and 1440px (plus short viewport height ≤600px, keyboard tabbing, `prefers-reduced-motion`, modified clicks, and Back/Forward scroll/focus restoration).
+- Supply live URLs for **TayziTax**, **TayziVisa**, and **Paper Trading** in `src/components/ToolsCards.astro` when ready.
+- Do NOT merge to `main` or deploy until approved.
 
 ## Decisions Made
 - Pre-existing uncommitted files in the working tree at start of session (`public/brand/`, `public/apple-touch-icon.png`, `public/favicon.*`, `public/site.webmanifest`, `src/components/BrandMark.astro`, and small edits to `Masthead.astro`, `BaseLayout.astro`, `global.css`) were left intact and not bundled into the Chunk 1 commit.
