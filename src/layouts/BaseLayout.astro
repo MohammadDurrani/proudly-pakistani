@@ -15,17 +15,19 @@ interface Props {
   title: string;
   description?: string;
   activeSection?: 'store' | 'products' | 'learn' | 'magazine' | 'tools' | 'none';
+  collapseRailOnMobile?: boolean;
 }
 
 const {
   title,
   description = 'A curated directory of products made in Pakistan.',
   activeSection = 'store',
+  collapseRailOnMobile = false,
 } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="en" data-collapse-rail-mobile={collapseRailOnMobile ? 'true' : undefined}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -75,7 +77,34 @@ const {
     <script>
       import { initCatalogControls, registerCatalogLifecycle } from '../lib/catalog-client';
       import { getSlugFromProductPath, isProductBrowsePath } from '../lib/catalog-routes';
-      import { registerRailLifecycle } from '../lib/rail-transition';
+
+      function getSectionFromPath(pathname: string): string {
+        if (pathname === '/') return 'home';
+        if (pathname.startsWith('/store') || pathname.startsWith('/products')) return 'store';
+        if (pathname.startsWith('/magazine')) return 'magazine';
+        if (pathname.startsWith('/learn')) return 'learn';
+        if (pathname.startsWith('/tools')) return 'tools';
+        return 'none';
+      }
+
+      function syncRailActiveState(): void {
+        const current = getSectionFromPath(window.location.pathname);
+        const homeLink = document.querySelector<HTMLAnchorElement>('[data-rail-home]');
+        if (homeLink) {
+          if (current === 'home') {
+            homeLink.setAttribute('aria-current', 'page');
+          } else {
+            homeLink.removeAttribute('aria-current');
+          }
+        }
+        document.querySelectorAll<HTMLAnchorElement>('[data-rail-link]').forEach((link) => {
+          if (link.dataset.section === current) {
+            link.setAttribute('aria-current', 'page');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      }
 
       interface CatalogOrigin {
         catalogUrl: string;
@@ -146,10 +175,16 @@ const {
 
       document.addEventListener('astro:page-load', () => {
         initStageImageFallbacks();
+        syncRailActiveState();
+        if (window.location.pathname.startsWith('/magazine')) {
+          document.documentElement.dataset.collapseRailMobile = 'true';
+        } else {
+          delete document.documentElement.dataset.collapseRailMobile;
+        }
       });
 
       registerCatalogLifecycle();
-      registerRailLifecycle();
+      syncRailActiveState();
       initStageImageFallbacks();
       initCatalogControls();
     </script>

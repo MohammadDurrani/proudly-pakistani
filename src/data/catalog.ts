@@ -138,9 +138,16 @@ export const categories: CategoryRecord[] = [
     fallbackIllustration: 'food-drink',
   },
   {
+    id: 'breakfast',
+    label: 'Breakfast & Spreads',
+    parentId: 'pantry',
+    description: 'Peanut butter, chocolate spreads, and savoury spreads.',
+    fallbackIllustration: 'food-drink',
+  },
+  {
     id: 'snacks-drinks',
     label: 'Snacks & Drinks',
-    description: 'Tea, coffee, and things to have with them.',
+    description: 'Tea, coffee, chocolate, crisps, and drinks.',
     fallbackIllustration: 'food-drink',
   },
   {
@@ -150,14 +157,45 @@ export const categories: CategoryRecord[] = [
     fallbackIllustration: 'food-drink',
   },
   {
+    id: 'chocolate',
+    label: 'Chocolate',
+    parentId: 'snacks-drinks',
+    fallbackIllustration: 'food-drink',
+  },
+  {
+    id: 'snacks',
+    label: 'Snacks',
+    parentId: 'snacks-drinks',
+    fallbackIllustration: 'food-drink',
+  },
+  {
+    id: 'drinks',
+    label: 'Drinks',
+    parentId: 'snacks-drinks',
+    fallbackIllustration: 'food-drink',
+  },
+  {
     id: 'food-drink',
-    label: 'Food & Drink',
+    label: 'Fresh & Frozen',
+    description: 'Dairy, ice cream, and frozen staples.',
+    fallbackIllustration: 'food-drink',
+  },
+  {
+    id: 'dairy',
+    label: 'Dairy',
+    parentId: 'food-drink',
+    fallbackIllustration: 'food-drink',
+  },
+  {
+    id: 'frozen-food',
+    label: 'Frozen Food',
+    parentId: 'food-drink',
     fallbackIllustration: 'food-drink',
   },
   {
     id: 'home-kitchen',
     label: 'Home & Kitchen',
-    description: 'Cookware and practical goods for the home.',
+    description: 'Cookware, household cleaning, bedding, lighting, and appliances.',
     fallbackIllustration: 'home-kitchen',
   },
   {
@@ -167,13 +205,63 @@ export const categories: CategoryRecord[] = [
     fallbackIllustration: 'home-kitchen',
   },
   {
+    id: 'laundry',
+    label: 'Laundry',
+    parentId: 'home-kitchen',
+    fallbackIllustration: 'home-kitchen',
+  },
+  {
+    id: 'dishwashing',
+    label: 'Dishwashing',
+    parentId: 'home-kitchen',
+    fallbackIllustration: 'home-kitchen',
+  },
+  {
+    id: 'bathroom',
+    label: 'Bathroom',
+    parentId: 'home-kitchen',
+    fallbackIllustration: 'home-kitchen',
+  },
+  {
+    id: 'bedding',
+    label: 'Bedding',
+    parentId: 'home-kitchen',
+    fallbackIllustration: 'home-kitchen',
+  },
+  {
+    id: 'lighting-cooling',
+    label: 'Lighting & Cooling',
+    parentId: 'home-kitchen',
+    fallbackIllustration: 'generic',
+  },
+  {
+    id: 'appliances',
+    label: 'Appliances',
+    parentId: 'home-kitchen',
+    fallbackIllustration: 'generic',
+  },
+  {
     id: 'personal-care',
     label: 'Personal Care',
+    description: 'Grooming, skincare, and everyday personal care.',
     fallbackIllustration: 'personal-care',
   },
   {
     id: 'clothing-accessories',
     label: 'Clothing & Accessories',
+    description: 'Bags, organisers, and footwear.',
+    fallbackIllustration: 'clothing-accessories',
+  },
+  {
+    id: 'bags',
+    label: 'Bags & Organisers',
+    parentId: 'clothing-accessories',
+    fallbackIllustration: 'clothing-accessories',
+  },
+  {
+    id: 'footwear',
+    label: 'Footwear',
+    parentId: 'clothing-accessories',
     fallbackIllustration: 'clothing-accessories',
   },
   {
@@ -184,7 +272,20 @@ export const categories: CategoryRecord[] = [
   {
     id: 'stationery',
     label: 'Stationery',
+    description: 'Pens and everyday writing tools.',
     fallbackIllustration: 'stationery',
+  },
+  {
+    id: 'pets',
+    label: 'Pets',
+    description: 'Everyday supplies for pets.',
+    fallbackIllustration: 'generic',
+  },
+  {
+    id: 'automotive',
+    label: 'Automotive',
+    description: 'Batteries and vehicle essentials.',
+    fallbackIllustration: 'generic',
   },
 ];
 

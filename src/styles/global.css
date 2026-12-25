@@ -123,6 +123,24 @@ ol {
   flex-direction: column;
   padding-left: var(--rail-width);
   min-width: 0;
+  transition: padding-left 180ms var(--ease-editorial);
+}
+
+/* Collapse left rail on mobile for sections with their own top navbar (e.g. Magazine) */
+@media (max-width: 767px) {
+  html[data-collapse-rail-mobile='true'] .left-rail {
+    transform: translateX(-100%);
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  html[data-collapse-rail-mobile='true'] .app-shell {
+    padding-left: 0;
+  }
+
+  html[data-collapse-rail-mobile='true'] .skip-link {
+    left: var(--space-4);
+  }
 }
 
 .app-main {
@@ -413,12 +431,6 @@ ol {
 
 html[data-transition-direction='return']::view-transition-group(*) {
   animation-duration: var(--duration-return);
-}
-
-html[data-circle-transition='true']::view-transition-group(*),
-html[data-circle-transition='true']::view-transition-old(*),
-html[data-circle-transition='true']::view-transition-new(*) {
-  animation: none !important;
 }
 
 ::view-transition-old(root) {

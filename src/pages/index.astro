@@ -9,7 +9,10 @@ import {
   getProductStage,
   getValidatedCatalog,
 } from '../lib/catalog';
-import { demoLearnGuides, demoMagazineStories } from '../data/demo-catalog';
+import {
+  getPublishedMagazinePosts,
+  magazineArticlePath,
+} from '../lib/magazine';
 import { catalogPath, productPath } from '../lib/catalog-routes';
 
 const { categoryMap, featuredProducts, isDemoMode, publishedProducts } = getValidatedCatalog();
@@ -22,9 +25,51 @@ const storeItems = [
   ...publishedProducts.filter((p) => p.slug !== lead?.slug && !restFeatured.some((r) => r.slug === p.slug)),
 ].slice(0, isDemoMode ? 6 : 5);
 
-const magazineStories = isDemoMode ? demoMagazineStories : [];
-const learnGuides = isDemoMode ? demoLearnGuides : [];
-const [leadStory, ...sideStories] = magazineStories;
+const allMagazinePosts = getPublishedMagazinePosts();
+const featuredMagazinePost =
+  allMagazinePosts.find((post) => post.featured) ?? allMagazinePosts[0];
+const pickedMagazinePosts = [
+  featuredMagazinePost,
+  ...allMagazinePosts.filter(
+    (post) =>
+      post.slug !== featuredMagazinePost?.slug &&
+      ['sialkot-stitching-tables-and-export-margins', 'brick-courtyards-and-the-forgotten-science-of-shade'].includes(post.slug)
+  ),
+].filter((post): post is NonNullable<typeof post> => Boolean(post));
+
+const magazineShowcase =
+  pickedMagazinePosts.length >= 3
+    ? pickedMagazinePosts.slice(0, 3)
+    : allMagazinePosts.slice(0, 3);
+const [leadStory, ...sideStories] = magazineShowcase;
+
+const learnGuides = [
+  {
+    kicker: 'Buying',
+    title: 'How to read "Made in Pakistan" labels without getting fooled',
+    summary:
+      'Spotting the difference between locally manufactured goods, locally packed imports, and distributor claims.',
+    duration: '5 min guide',
+    stage: 4 as const,
+  },
+  {
+    kicker: 'Money',
+    title: 'Building a realistic monthly household budget in PKR',
+    summary:
+      'Separating utilities, groceries, school fees, and irregular seasonal costs with zero spreadsheet jargon.',
+    duration: '7 min guide',
+    stage: 1 as const,
+  },
+  {
+    kicker: 'Kitchen',
+    title: 'Seasoning and keeping local carbon steel pans rust-free',
+    summary:
+      'Simple heat, oil, and drying habits that turn affordable Gujranwala cookware into decades-long staples.',
+    duration: '4 min guide',
+    stage: 3 as const,
+  },
+];
+const heroGuide = learnGuides[0];
 ---
 
 <BaseLayout
@@ -41,47 +86,86 @@ const [leadStory, ...sideStories] = magazineStories;
     </div>
   )}
 
-  <!-- 1. Full-bleed featured product on its own bold colour -->
-  {lead && (
-    <section
-      class:list={['home-hero-band', `stage-bg-${leadStageNum}`]}
-      aria-labelledby="home-heading"
-    >
-      <div class="container home-hero-inner">
-        <div class="hero-copy">
-          <h1 id="home-heading">Good things made in Pakistan.</h1>
-          <p class="hero-sub">
-            Local makers, real prices, international quality.
-          </p>
-          <div class="hero-actions">
-            <a class="hero-btn-primary" href={catalogPath}>Shop the store</a>
-            <a class="hero-btn-secondary" href={productPath(lead.slug)}>View featured</a>
-          </div>
+  <!-- 1. Full-bleed hero highlighting Store, Magazine, Learn, and Tools -->
+  <section class="home-hero-band" aria-labelledby="home-heading">
+    <div class="container home-hero-inner">
+      <div class="hero-copy">
+        <h1 id="home-heading">Good things made in Pakistan.</h1>
+        <p class="hero-sub">
+          Local makers, honest reporting, practical guides, and everyday tools — all under one roof.
+        </p>
+        <div class="hero-actions">
+          <a class="hero-btn-primary" href={catalogPath}>Explore Store</a>
+          <a class="hero-btn-secondary" href="/magazine/">Read Magazine</a>
         </div>
-
-        <article class="hero-product" data-product-card data-slug={lead.slug}>
-          <a class="hero-product-link" href={productPath(lead.slug)} data-catalog-link={lead.slug}>
-            <ProductStage
-              image={lead.images?.[0]}
-              stage={leadStageNum}
-              illustrationKey={getProductIllustrationKey(lead, leadCategory)}
-              transitionName={`product-image-${lead.slug}`}
-              loading="eager"
-              fetchPriority="high"
-              class="hero-stage"
-            />
-            <div class="hero-product-caption">
-              <span class="hero-maker">{lead.maker}</span>
-              <h2 transition:name={`product-title-${lead.slug}`}>{lead.name}</h2>
-              <span class="hero-price">
-                {lead.price ? formatPkr(lead.price.amountPkr) : 'Price unlisted'}
-              </span>
-            </div>
-          </a>
-        </article>
       </div>
-    </section>
-  )}
+
+      <div class="hero-mosaic" aria-label="Featured across Proudly Pakistani">
+        <!-- Store tile -->
+        <a
+          class="hero-tile hero-tile--store"
+          href={lead ? productPath(lead.slug) : catalogPath}
+          data-catalog-link={lead?.slug}
+        >
+          <span class="hero-tile-kicker">Store</span>
+          {lead ? (
+            <div class="hero-tile-store-row">
+              <div class="hero-tile-store-copy">
+                <h2 transition:name={`product-title-${lead.slug}`}>{lead.name}</h2>
+                <span class="hero-tile-meta">
+                  {lead.maker} · {lead.price ? formatPkr(lead.price.amountPkr) : 'Price unlisted'}
+                </span>
+              </div>
+              <div class="hero-tile-thumb" aria-hidden="true">
+                <ProductStage
+                  image={lead.images?.[0]}
+                  stage={leadStageNum}
+                  illustrationKey={getProductIllustrationKey(lead, leadCategory)}
+                  transitionName={`product-image-${lead.slug}`}
+                  loading="eager"
+                  fetchPriority="high"
+                  class="hero-stage"
+                />
+              </div>
+            </div>
+          ) : (
+            <div class="hero-tile-body">
+              <h2>Local makers, real prices.</h2>
+              <span class="hero-tile-meta">Browse the catalog</span>
+            </div>
+          )}
+        </a>
+
+        <!-- Magazine tile -->
+        {leadStory && (
+          <a
+            class="hero-tile hero-tile--magazine"
+            href={magazineArticlePath(leadStory.slug)}
+          >
+            <span class="hero-tile-kicker">
+              Magazine{leadStory.tags[0] ? ` · ${leadStory.tags[0].name}` : ''}
+            </span>
+            <h2>{leadStory.title}</h2>
+            <span class="hero-tile-meta">{leadStory.reading_time} min read</span>
+          </a>
+        )}
+
+        <!-- Learn tile -->
+        <a class="hero-tile hero-tile--learn" href="/learn/">
+          <span class="hero-tile-kicker">Learn · {heroGuide.kicker}</span>
+          <h2>{heroGuide.title}</h2>
+          <span class="hero-tile-meta">{heroGuide.duration}</span>
+        </a>
+
+        <!-- Tools tile -->
+        <a class="hero-tile hero-tile--tools" href="/tools/">
+          <span class="hero-tile-kicker">Tools</span>
+          <h2>Practical utilities for everyday life.</h2>
+          <span class="hero-tile-meta">TayziTax · TayziVisa · Paper Trading</span>
+        </a>
+      </div>
+    </div>
+  </section>
 
   <!-- 2. Featured store items -->
   {storeItems.length > 0 && (
@@ -104,7 +188,7 @@ const [leadStory, ...sideStories] = magazineStories;
     </section>
   )}
 
-  <!-- 3. Featured magazine stories (1 large, 2 small) — hidden in production if empty -->
+  <!-- 3. Featured magazine stories (1 large, 2 small) -->
   {leadStory && (
     <section class="container home-section" aria-labelledby="magazine-heading">
       <div class="section-head">
@@ -112,46 +196,58 @@ const [leadStory, ...sideStories] = magazineStories;
         <a class="section-link" href="/magazine/">Read Magazine</a>
       </div>
       <div class="magazine-grid">
-        <article class={`mag-card mag-card--lead stage-bg-${leadStory.stage}`}>
-          <span class="mag-kicker">{leadStory.kicker}</span>
+        <a
+          class={`mag-card mag-card--lead stage-bg-${leadStory.stage}`}
+          href={magazineArticlePath(leadStory.slug)}
+        >
+          <span class="mag-kicker">
+            {leadStory.tags.map((tag) => tag.name).join(' · ')}
+          </span>
           <h3>{leadStory.title}</h3>
-          <p>{leadStory.summary}</p>
-          <span class="mag-meta">{leadStory.readTime}</span>
-        </article>
+          <p>{leadStory.excerpt}</p>
+          <span class="mag-meta">
+            {leadStory.primary_author.name} · {leadStory.reading_time} min read
+          </span>
+        </a>
 
         <div class="mag-side">
           {sideStories.map((story) => (
-            <article class={`mag-card mag-card--small stage-bg-${story.stage}`}>
-              <span class="mag-kicker">{story.kicker}</span>
+            <a
+              class={`mag-card mag-card--small stage-bg-${story.stage}`}
+              href={magazineArticlePath(story.slug)}
+            >
+              <span class="mag-kicker">
+                {story.tags.map((tag) => tag.name).join(' · ')}
+              </span>
               <h3>{story.title}</h3>
-              <p>{story.summary}</p>
-              <span class="mag-meta">{story.readTime}</span>
-            </article>
+              <p>{story.excerpt}</p>
+              <span class="mag-meta">
+                {story.primary_author.name} · {story.reading_time} min read
+              </span>
+            </a>
           ))}
         </div>
       </div>
     </section>
   )}
 
-  <!-- 4. Featured tutorials and guides — hidden in production if empty -->
-  {learnGuides.length > 0 && (
-    <section class="container home-section" aria-labelledby="learn-heading">
-      <div class="section-head">
-        <h2 id="learn-heading">Learn</h2>
-        <a class="section-link" href="/learn/">All guides</a>
-      </div>
-      <div class="learn-grid">
-        {learnGuides.map((guide) => (
-          <article class={`learn-card stage-bg-${guide.stage}`}>
-            <span class="learn-kicker">{guide.kicker}</span>
-            <h3>{guide.title}</h3>
-            <p>{guide.summary}</p>
-            <span class="learn-meta">{guide.duration}</span>
-          </article>
-        ))}
-      </div>
-    </section>
-  )}
+  <!-- 4. Featured tutorials and guides -->
+  <section class="container home-section" aria-labelledby="learn-heading">
+    <div class="section-head">
+      <h2 id="learn-heading">Learn</h2>
+      <a class="section-link" href="/learn/">All guides</a>
+    </div>
+    <div class="learn-grid">
+      {learnGuides.map((guide) => (
+        <a class={`learn-card stage-bg-${guide.stage}`} href="/learn/">
+          <span class="learn-kicker">{guide.kicker}</span>
+          <h3>{guide.title}</h3>
+          <p>{guide.summary}</p>
+          <span class="learn-meta">{guide.duration}</span>
+        </a>
+      ))}
+    </div>
+  </section>
 
   <!-- 5. Tools cards -->
   <section class="container home-section" aria-labelledby="tools-heading">
@@ -182,6 +278,8 @@ const [leadStory, ...sideStories] = magazineStories;
   .home-hero-band {
     width: 100%;
     padding-block: var(--space-8) var(--space-12);
+    background-color: var(--color-tinted-surface);
+    border-bottom: 1px solid var(--color-divider);
     color: var(--color-ink);
   }
 
@@ -198,9 +296,9 @@ const [leadStory, ...sideStories] = magazineStories;
     align-items: center;
   }
 
-  @media (min-width: 900px) {
+  @media (min-width: 960px) {
     .home-hero-inner {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
       gap: var(--space-12);
     }
   }
@@ -213,7 +311,7 @@ const [leadStory, ...sideStories] = magazineStories;
 
   .hero-copy h1 {
     max-width: 11ch;
-    font: 700 clamp(2.5rem, 7.2vw, 5.5rem)/0.96 var(--font-display);
+    font: 700 clamp(2.5rem, 6.2vw, 4.75rem)/0.96 var(--font-display);
     letter-spacing: -0.04em;
     color: var(--color-ink);
   }
@@ -221,8 +319,7 @@ const [leadStory, ...sideStories] = magazineStories;
   .hero-sub {
     font-size: clamp(1.0625rem, 2vw, 1.25rem);
     max-width: 34ch;
-    color: var(--color-ink);
-    opacity: 0.86;
+    color: var(--color-secondary);
   }
 
   .hero-actions {
@@ -257,46 +354,100 @@ const [leadStory, ...sideStories] = magazineStories;
     background: transparent;
   }
 
-  .hero-product-link {
-    display: block;
-    text-decoration: none;
-    color: var(--color-ink);
-    border-radius: 14px;
-    overflow: hidden;
-    background-color: rgba(255, 255, 255, 0.72);
-    padding: 14px;
+  /* 4-offering Hero Mosaic */
+  .hero-mosaic {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
   }
 
-  .hero-product :global(.hero-stage) {
-    aspect-ratio: 4 / 3;
-    border-radius: 10px;
+  @media (min-width: 560px) {
+    .hero-mosaic {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
   }
 
-  .hero-product-caption {
-    margin-top: 12px;
+  .hero-tile {
     display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
+    flex-direction: column;
     justify-content: space-between;
-    gap: 4px 12px;
+    gap: 12px;
+    min-height: 158px;
+    padding: 18px;
+    border-radius: 14px;
+    text-decoration: none;
+    transition: transform var(--duration-filter) var(--ease-editorial);
   }
 
-  .hero-maker {
-    width: 100%;
-    font-size: 0.8125rem;
+  .hero-tile:hover {
+    transform: translateY(-2px);
+  }
+
+  .hero-tile--store {
+    background-color: var(--section-store);
+    color: var(--section-store-ink);
+  }
+
+  .hero-tile--magazine {
+    background-color: var(--section-magazine);
+    color: var(--section-magazine-ink);
+  }
+
+  .hero-tile--learn {
+    background-color: var(--section-learn);
+    color: var(--section-learn-ink);
+  }
+
+  .hero-tile--tools {
+    background-color: var(--section-tools);
+    color: var(--section-tools-ink);
+  }
+
+  .hero-tile-kicker {
+    font-size: 0.75rem;
     font-weight: 700;
-    opacity: 0.78;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    opacity: 0.85;
   }
 
-  .hero-product-caption h2 {
-    font: 700 clamp(1.25rem, 2.6vw, 1.75rem)/1.12 var(--font-display);
+  .hero-tile h2 {
+    font: 700 clamp(1.125rem, 1.8vw, 1.375rem)/1.16 var(--font-display);
     letter-spacing: -0.02em;
   }
 
-  .hero-price {
-    font-weight: 700;
-    font-size: 1rem;
+  .hero-tile-meta {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    opacity: 0.85;
     font-variant-numeric: tabular-nums;
+  }
+
+  .hero-tile-body {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: auto;
+  }
+
+  .hero-tile-store-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 78px;
+    gap: 12px;
+    align-items: end;
+    margin-top: auto;
+  }
+
+  .hero-tile-store-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .hero-tile-thumb :global(.hero-stage) {
+    aspect-ratio: 1 / 1;
+    border-radius: 10px;
   }
 
   /* Sections */
@@ -326,28 +477,7 @@ const [leadStory, ...sideStories] = magazineStories;
     text-underline-offset: 3px;
   }
 
-  /* 2. Featured store grid */
-  .home-store-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 18px 10px;
-  }
-
-  @media (min-width: 640px) {
-    .home-store-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 20px 14px;
-    }
-  }
-
-  @media (min-width: 1024px) {
-    .home-store-grid {
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 22px 16px;
-    }
-  }
-
-  /* 3. Magazine (1 large, 2 small) */
+  /* 2. Magazine (1 large, 2 small) */
   .magazine-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -373,6 +503,13 @@ const [leadStory, ...sideStories] = magazineStories;
     flex-direction: column;
     gap: 8px;
     color: var(--color-ink);
+    text-decoration: none;
+    transition: transform var(--duration-filter) var(--ease-editorial);
+  }
+
+  .mag-card:hover,
+  .learn-card:hover {
+    transform: translateY(-2px);
   }
 
   .mag-card--lead {
@@ -409,13 +546,14 @@ const [leadStory, ...sideStories] = magazineStories;
 
   .mag-meta,
   .learn-meta {
-    margin-top: 4px;
+    margin-top: auto;
+    padding-top: 6px;
     font-size: 0.8125rem;
     font-weight: 700;
     opacity: 0.78;
   }
 
-  /* 4. Learn grid */
+  /* 3. Learn grid */
   .learn-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -436,5 +574,28 @@ const [leadStory, ...sideStories] = magazineStories;
     flex-direction: column;
     gap: 8px;
     color: var(--color-ink);
+    text-decoration: none;
+    transition: transform var(--duration-filter) var(--ease-editorial);
+  }
+
+  /* 4. Featured store grid */
+  .home-store-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 10px;
+  }
+
+  @media (min-width: 640px) {
+    .home-store-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px 14px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .home-store-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 22px 16px;
+    }
   }
 </style>

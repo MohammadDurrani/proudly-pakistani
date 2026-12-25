@@ -33,7 +33,6 @@
   --duration-return: 300ms;
   --duration-filter: 200ms;
   --duration-fade: 160ms;
-  --duration-circle: 500ms;
 
   /* Base palette (single colour scheme) */
   --color-canvas: #F7F7F4;
@@ -50,7 +49,7 @@
   --color-tinted-surface: #ECECE6;
   --color-control-hover: #E3E3DC;
 
-  /* Section identities (left rail + circle transitions) */
+  /* Section identities (left rail) */
   --section-store: #1F2A5C;
   --section-store-ink: #FCFCF8;
   --section-magazine: #9E2B25;

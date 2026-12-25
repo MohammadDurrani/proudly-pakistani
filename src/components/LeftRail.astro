@@ -1,4 +1,6 @@
 ---
+import BrandMark from './BrandMark.astro';
+
 interface Props {
   activeSection?: 'store' | 'products' | 'magazine' | 'learn' | 'tools' | 'none';
 }
@@ -12,6 +14,7 @@ const sections = [
     label: 'Store',
     href: '/store/',
     color: '#1F2A5C',
+    activeColor: '#7C9BFF',
     ink: '#FCFCF8',
   },
   {
@@ -19,6 +22,7 @@ const sections = [
     label: 'Magazine',
     href: '/magazine/',
     color: '#9E2B25',
+    activeColor: '#FF7A70',
     ink: '#FCFCF8',
   },
   {
@@ -26,6 +30,7 @@ const sections = [
     label: 'Learn',
     href: '/learn/',
     color: '#0F3D2E',
+    activeColor: '#3CF0A5',
     ink: '#FCFCF8',
   },
   {
@@ -33,6 +38,7 @@ const sections = [
     label: 'Tools',
     href: '/tools/',
     color: '#D89B1D',
+    activeColor: '#FFF176',
     ink: '#181B2B',
   },
 ] as const;
@@ -46,7 +52,22 @@ const sections = [
     aria-label="Proudly Pakistani home"
     aria-current={Astro.url.pathname === '/' ? 'page' : undefined}
   >
-    <span class="rail-pp" aria-hidden="true">PP</span>
+    <BrandMark variant="symbol" class="rail-logo" />
+    <svg
+      class="rail-home-icon"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <path d="M3 10.5L12 3l9 7.5" />
+      <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+      <path d="M9.5 21v-6h5v6" />
+    </svg>
   </a>
 
   <ul class="rail-list">
@@ -59,10 +80,9 @@ const sections = [
             href={section.href}
             data-rail-link
             data-section={section.id}
-            data-section-color={section.color}
             aria-label={section.label}
             aria-current={current === section.id ? 'page' : undefined}
-            style={`--rail-bg: ${section.color}; --rail-ink: ${section.ink};`}
+            style={`--rail-bg: ${section.color}; --rail-active: ${section.activeColor}; --rail-ink: ${section.ink};`}
           >
             <span class="rail-word-upright" aria-hidden="true">
               {letters.map((char) => (
@@ -78,13 +98,6 @@ const sections = [
     })}
   </ul>
 </nav>
-
-<div
-  id="pp-circle-overlay"
-  class="circle-overlay"
-  aria-hidden="true"
-  transition:persist="circle-overlay"
-></div>
 
 <style>
   .left-rail {
@@ -114,23 +127,55 @@ const sections = [
   }
 
   .rail-home {
-    flex: 0 0 52px;
+    position: relative;
+    flex: 0 0 76px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    background-color: var(--color-ink);
-    color: #FCFCF8;
+    gap: 8px;
+    background-color: #0D0F18;
+    color: #F7F5EE;
     text-decoration: none;
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.9375rem;
-    letter-spacing: -0.02em;
-    border-bottom: 1px solid rgba(252, 252, 248, 0.14);
+    border-bottom: 1px solid rgba(247, 245, 238, 0.14);
     transition: background-color var(--duration-fade) ease;
   }
 
+  .rail-home :global(.rail-logo) {
+    width: 24px;
+    height: 24px;
+    flex-shrink: 0;
+    transition: width 180ms var(--ease-editorial), height 180ms var(--ease-editorial);
+  }
+
+  .rail-home-icon {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    opacity: 0.88;
+    transition: width 180ms var(--ease-editorial), height 180ms var(--ease-editorial), opacity var(--duration-fade) ease;
+  }
+
   .rail-home:hover {
-    background-color: #252942;
+    background-color: #20253A;
+  }
+
+  .rail-home:hover .rail-home-icon {
+    opacity: 1;
+  }
+
+  .rail-home[aria-current='page'] {
+    background-color: #232944;
+  }
+
+  .rail-home[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background-color: #546094;
   }
 
   .rail-home:focus-visible {
@@ -168,7 +213,7 @@ const sections = [
     font-size: 0.75rem;
     letter-spacing: 0.04em;
     line-height: 1;
-    transition: filter var(--duration-fade) ease;
+    transition: background-color var(--duration-fade) ease, filter var(--duration-fade) ease;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -177,7 +222,7 @@ const sections = [
   }
 
   .rail-link:focus-visible {
-    outline: 3px solid var(--rail-ink);
+    outline: 3px solid var(--rail-active);
     outline-offset: -4px;
     z-index: 2;
   }
@@ -188,9 +233,9 @@ const sections = [
     right: 0;
     top: 12%;
     bottom: 12%;
-    width: 4px;
-    background-color: var(--rail-ink);
-    border-radius: 2px 0 0 2px;
+    width: 6px;
+    background-color: var(--rail-active);
+    border-radius: 3px 0 0 3px;
   }
 
   .rail-word-upright {
@@ -221,16 +266,34 @@ const sections = [
       font-size: 0.875rem;
     }
 
-    .left-rail:hover .rail-pp,
-    .left-rail:focus-within .rail-pp {
-      font-size: 1.125rem;
+    .left-rail:hover .rail-home :global(.rail-logo),
+    .left-rail:focus-within .rail-home :global(.rail-logo) {
+      width: 30px;
+      height: 30px;
+    }
+
+    .left-rail:hover .rail-home-icon,
+    .left-rail:focus-within .rail-home-icon {
+      width: 19px;
+      height: 19px;
     }
   }
 
   /* On short screens, switch to rotated words so all four fit comfortably */
   @media (max-height: 600px) {
     .rail-home {
-      flex: 0 0 40px;
+      flex: 0 0 58px;
+      gap: 5px;
+    }
+
+    .rail-home :global(.rail-logo) {
+      width: 20px;
+      height: 20px;
+    }
+
+    .rail-home-icon {
+      width: 15px;
+      height: 15px;
     }
 
     .rail-word-upright {
@@ -240,16 +303,5 @@ const sections = [
     .rail-word-rotated {
       display: block;
     }
-  }
-
-  /* Circle section transition overlay */
-  .circle-overlay {
-    position: fixed;
-    inset: 0;
-    z-index: 9999;
-    pointer-events: none;
-    opacity: 0;
-    clip-path: circle(0px at 22px 50vh);
-    will-change: clip-path, opacity;
   }
 </style>

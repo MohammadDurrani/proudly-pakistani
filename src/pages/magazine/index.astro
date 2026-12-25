@@ -1,171 +1,699 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import MagazineNav from '../../components/MagazineNav.astro';
+import {
+  formatMagazineDate,
+  getAllMagazineTags,
+  getPublishedMagazinePosts,
+  magazineArticlePath,
+} from '../../lib/magazine';
 
-const editorialThemes = [
-  {
-    name: 'Makers & workshops',
-    detail:
-      'On-the-ground reporting from family-run factories, potteries, tanneries, and light engineering towns.',
-  },
-  {
-    name: 'Business & craft',
-    detail:
-      'How local founders price, source materials, and build durable businesses without cutting corners.',
-  },
-  {
-    name: 'Conversations',
-    detail:
-      'A companion YouTube channel and video podcast interviewing the people behind featured businesses and articles.',
-  },
-];
+const posts = getPublishedMagazinePosts();
+const leadPost = posts.find((p) => p.featured) ?? posts[0];
+const secondaryPosts = posts.filter((p) => p.id !== leadPost.id).slice(0, 3);
+const allTags = getAllMagazineTags();
+
+const stageBgClass = (stage: 1 | 2 | 3 | 4) => `stage-bg-${stage}`;
 ---
 
 <BaseLayout
   title="Magazine · Proudly Pakistani"
-  description="Independent essays, business stories, and reporting about Pakistani makers and ideas — coming soon."
+  description="Independent essays, reporting, criticism, and fiction from Pakistan."
   activeSection="magazine"
+  collapseRailOnMobile={true}
 >
-  <article class="container magazine-page" aria-labelledby="magazine-heading">
-    <header class="magazine-opening">
-      <p class="magazine-kicker">Magazine · Coming soon</p>
-      <h1 id="magazine-heading" class="magazine-title">
-        Stories about Pakistani businesses, makers, and the ideas behind their work.
-      </h1>
+  <MagazineNav activeTag="latest" />
+
+  <div class="container mag-preview-strip" role="status">
+    <span>Preview edition · Dummy articles for layout review — remove before going live.</span>
+  </div>
+
+  <div class="container mag-page" data-mag-page>
+    <!-- Lead & secondary hero (shown on Latest view without active search) -->
+    <section class="mag-hero" data-mag-hero aria-label="Featured stories">
+      <article class="mag-lead">
+        <a
+          class="mag-lead-media"
+          href={magazineArticlePath(leadPost.slug)}
+          aria-label={`Read ${leadPost.title}`}
+        >
+          <div
+            class={`mag-stage mag-stage--lead ${stageBgClass(leadPost.stage)}`}
+            transition:name={`article-media-${leadPost.slug}`}
+          >
+            <span class="mag-stage-kicker">{leadPost.tags[0]?.name}</span>
+            <span class="mag-stage-mark" aria-hidden="true">PP</span>
+          </div>
+        </a>
+        <div class="mag-lead-body">
+          <div class="mag-meta">
+            <a
+              class="mag-tag-link"
+              href={`/magazine/?tag=${leadPost.tags[0]?.slug}`}
+              data-mag-inline-tag={leadPost.tags[0]?.slug}
+            >
+              {leadPost.tags[0]?.name}
+            </a>
+            <span aria-hidden="true">·</span>
+            <time datetime={leadPost.published_at}>
+              {formatMagazineDate(leadPost.published_at)}
+            </time>
+            <span aria-hidden="true">·</span>
+            <span>{leadPost.reading_time} min read</span>
+          </div>
+          <h1
+            class="mag-lead-title"
+            transition:name={`article-title-${leadPost.slug}`}
+          >
+            <a href={magazineArticlePath(leadPost.slug)}>{leadPost.title}</a>
+          </h1>
+          <p class="mag-lead-excerpt">{leadPost.excerpt}</p>
+          <p class="mag-byline">By {leadPost.primary_author.name}</p>
+        </div>
+      </article>
+
+      <aside class="mag-secondary-list" aria-label="Recent highlights">
+        {secondaryPosts.map((post) => (
+          <article class="mag-secondary-card">
+            <div class="mag-meta">
+              <a
+                class="mag-tag-link"
+                href={`/magazine/?tag=${post.tags[0]?.slug}`}
+                data-mag-inline-tag={post.tags[0]?.slug}
+              >
+                {post.tags[0]?.name}
+              </a>
+              <span aria-hidden="true">·</span>
+              <time datetime={post.published_at}>
+                {formatMagazineDate(post.published_at)}
+              </time>
+            </div>
+            <h2
+              class="mag-secondary-title"
+              transition:name={`article-title-${post.slug}`}
+            >
+              <a href={magazineArticlePath(post.slug)}>{post.title}</a>
+            </h2>
+            <p class="mag-secondary-excerpt">{post.excerpt}</p>
+            <p class="mag-byline">
+              {post.primary_author.name} · {post.reading_time} min read
+            </p>
+          </article>
+        ))}
+      </aside>
+    </section>
+
+    <!-- Active filter header (shown when filtered by tag or search query) -->
+    <header class="mag-filter-header" hidden data-mag-filter-header>
+      <div>
+        <p class="mag-filter-kicker" data-mag-filter-kicker>Section</p>
+        <h1 class="mag-filter-title" data-mag-filter-title>Latest</h1>
+        <p class="mag-filter-desc" data-mag-filter-desc></p>
+      </div>
+      <a class="mag-clear-filter" href="/magazine/" data-mag-clear-filter>
+        View all stories
+      </a>
     </header>
 
-    <div class="magazine-rule" aria-hidden="true"></div>
-
-    <div class="magazine-body-grid">
-      <div class="magazine-statement">
-        <p>
-          ProudlyPakistani Magazine will publish independent essays, factory visits, and long-form reporting on people building useful things across the country.
-        </p>
-        <p>
-          Alongside the written pieces, a future YouTube channel and video podcast will sit down with founders, craftspeople, and editors to unpack the businesses and stories featured here.
-        </p>
+    <!-- Full filterable story grid -->
+    <section class="mag-feed-section" aria-labelledby="mag-feed-heading">
+      <div class="mag-section-head">
+        <h2 id="mag-feed-heading" class="mag-section-heading" data-mag-feed-heading>
+          Latest stories
+        </h2>
+        <span class="mag-count" data-mag-count aria-live="polite">
+          {posts.length} stories
+        </span>
       </div>
 
-      <section class="magazine-themes" aria-labelledby="magazine-themes-heading">
-        <h2 id="magazine-themes-heading" class="magazine-themes-heading">
-          Editorial direction
-        </h2>
-        <ul class="theme-list">
-          {
-            editorialThemes.map((theme) => (
-              <li class="theme-item">
-                <h3 class="theme-name">{theme.name}</h3>
-                <p class="theme-detail">{theme.detail}</p>
-              </li>
-            ))
-          }
-        </ul>
-      </section>
-    </div>
-  </article>
+      <div class="mag-grid" data-mag-grid>
+        {posts.map((post) => {
+          const tagSlugs = post.tags.map((t) => t.slug).join(',');
+          const searchBlob = `${post.title} ${post.excerpt} ${post.primary_author.name} ${post.tags
+            .map((t) => t.name)
+            .join(' ')}`.toLowerCase();
+          return (
+            <article
+              class="mag-card"
+              data-mag-card
+              data-tags={tagSlugs}
+              data-search={searchBlob}
+            >
+              <a
+                class="mag-card-media"
+                href={magazineArticlePath(post.slug)}
+                aria-label={`Read ${post.title}`}
+              >
+                <div
+                  class={`mag-stage mag-stage--card ${stageBgClass(post.stage)}`}
+                  transition:name={`article-media-${post.slug}`}
+                >
+                  <span class="mag-stage-kicker">{post.tags[0]?.name}</span>
+                  <span class="mag-stage-num" aria-hidden="true">
+                    {post.reading_time}m
+                  </span>
+                </div>
+              </a>
+              <div class="mag-card-body">
+                <div class="mag-meta">
+                  <a
+                    class="mag-tag-link"
+                    href={`/magazine/?tag=${post.tags[0]?.slug}`}
+                    data-mag-inline-tag={post.tags[0]?.slug}
+                  >
+                    {post.tags[0]?.name}
+                  </a>
+                  <span aria-hidden="true">·</span>
+                  <time datetime={post.published_at}>
+                    {formatMagazineDate(post.published_at)}
+                  </time>
+                </div>
+                <h3 class="mag-card-title">
+                  <a href={magazineArticlePath(post.slug)}>{post.title}</a>
+                </h3>
+                <p class="mag-card-excerpt">{post.excerpt}</p>
+                <p class="mag-byline">By {post.primary_author.name}</p>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <div class="mag-empty" hidden data-mag-empty>
+        <p class="mag-empty-title">No stories match your search.</p>
+        <a class="mag-clear-filter" href="/magazine/" data-mag-clear-filter>
+          Reset to Latest
+        </a>
+      </div>
+    </section>
+
+    <script
+      type="application/json"
+      id="mag-tags-meta"
+      set:html={JSON.stringify(allTags)}
+    />
+  </div>
 </BaseLayout>
 
+<script>
+  interface TagMeta {
+    slug: string;
+    name: string;
+    description?: string;
+  }
+
+  function initMagazineFeed(): void {
+    const page = document.querySelector<HTMLElement>('[data-mag-page]');
+    if (!page) return;
+
+    const tagsEl = document.getElementById('mag-tags-meta');
+    const tagsList: TagMeta[] = tagsEl?.textContent ? JSON.parse(tagsEl.textContent) : [];
+    const tagMap = new Map(tagsList.map((t) => [t.slug, t]));
+
+    const hero = page.querySelector<HTMLElement>('[data-mag-hero]');
+    const filterHeader = page.querySelector<HTMLElement>('[data-mag-filter-header]');
+    const filterKicker = page.querySelector<HTMLElement>('[data-mag-filter-kicker]');
+    const filterTitle = page.querySelector<HTMLElement>('[data-mag-filter-title]');
+    const filterDesc = page.querySelector<HTMLElement>('[data-mag-filter-desc]');
+    const feedHeading = page.querySelector<HTMLElement>('[data-mag-feed-heading]');
+    const countEl = page.querySelector<HTMLElement>('[data-mag-count]');
+    const emptyEl = page.querySelector<HTMLElement>('[data-mag-empty]');
+    const cards = Array.from(page.querySelectorAll<HTMLElement>('[data-mag-card]'));
+
+    const applyFilter = (tagSlug: string, query: string, pushHistory = false) => {
+      const normalizedTag = tagSlug && tagSlug !== 'latest' ? tagSlug : '';
+      const normalizedQ = query.trim().toLowerCase();
+
+      if (pushHistory) {
+        const nextUrl = new URL(window.location.href);
+        if (normalizedTag) nextUrl.searchParams.set('tag', normalizedTag);
+        else nextUrl.searchParams.delete('tag');
+        if (normalizedQ) nextUrl.searchParams.set('q', query.trim());
+        else nextUrl.searchParams.delete('q');
+        window.history.pushState({}, '', `${nextUrl.pathname}${nextUrl.search}`);
+      }
+
+      // Sync sticky Row 2 active state
+      const activeKey = normalizedTag || 'latest';
+      document.querySelectorAll<HTMLAnchorElement>('[data-mag-tag-link]').forEach((link) => {
+        if (link.dataset.magTagLink === activeKey && !normalizedQ) {
+          link.setAttribute('aria-current', 'page');
+        } else {
+          link.removeAttribute('aria-current');
+        }
+      });
+
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const cardTags = (card.dataset.tags ?? '').split(',');
+        const cardText = card.dataset.search ?? '';
+        const matchesTag = !normalizedTag || cardTags.includes(normalizedTag);
+        const matchesQ = !normalizedQ || cardText.includes(normalizedQ);
+        const show = matchesTag && matchesQ;
+        card.hidden = !show;
+        if (show) visibleCount += 1;
+      });
+
+      const isFiltered = Boolean(normalizedTag || normalizedQ);
+      if (hero) hero.hidden = isFiltered;
+      if (filterHeader) filterHeader.hidden = !isFiltered;
+
+      if (isFiltered && filterTitle && filterKicker && filterDesc) {
+        if (normalizedQ) {
+          filterKicker.textContent = 'Search';
+          filterTitle.textContent = `“${query.trim()}”`;
+          filterDesc.textContent = normalizedTag
+            ? `Showing matches in ${tagMap.get(normalizedTag)?.name ?? normalizedTag}.`
+            : 'Showing matching stories across all sections.';
+        } else {
+          const meta = tagMap.get(normalizedTag);
+          filterKicker.textContent = 'Section';
+          filterTitle.textContent = meta?.name ?? normalizedTag;
+          filterDesc.textContent = meta?.description ?? '';
+        }
+      }
+
+      if (feedHeading) {
+        if (normalizedQ) feedHeading.textContent = 'Search results';
+        else if (normalizedTag) feedHeading.textContent = `All in ${tagMap.get(normalizedTag)?.name ?? normalizedTag}`;
+        else feedHeading.textContent = 'Latest stories';
+      }
+
+      if (countEl) {
+        countEl.textContent = `${visibleCount} ${visibleCount === 1 ? 'story' : 'stories'}`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = visibleCount > 0;
+      }
+    };
+
+    const syncFromUrl = () => {
+      const params = new URLSearchParams(window.location.search);
+      applyFilter(params.get('tag') ?? '', params.get('q') ?? '', false);
+    };
+
+    // Prevent duplicate binding on the same page instance
+    if (page.dataset.feedBound !== 'true') {
+      page.dataset.feedBound = 'true';
+
+      // Intercept Row 2 links & inline tag links for instant in-page filtering
+      const onTagClick = (event: MouseEvent) => {
+        const target = event.target as HTMLElement | null;
+        const link = target?.closest<HTMLAnchorElement>('[data-mag-tag-link], [data-mag-inline-tag], [data-mag-drawer-tag], [data-mag-clear-filter]');
+        if (!link) return;
+        const onIndex =
+          window.location.pathname === '/magazine/' || window.location.pathname === '/magazine';
+        if (!onIndex) return;
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+          return;
+        }
+        event.preventDefault();
+        const slug =
+          link.dataset.magTagLink ??
+          link.dataset.magInlineTag ??
+          link.dataset.magDrawerTag ??
+          'latest';
+        const searchInput = document.querySelector<HTMLInputElement>('[data-mag-search-input]');
+        if (searchInput) searchInput.value = '';
+        applyFilter(slug, '', true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      document.addEventListener('click', onTagClick);
+      document.addEventListener('pp:magazine-search', (event) => {
+        const detail = (event as CustomEvent<{ query?: string }>).detail;
+        applyFilter('', detail?.query ?? '', true);
+      });
+      window.addEventListener('popstate', syncFromUrl);
+
+      document.addEventListener('astro:before-swap', () => {
+        document.removeEventListener('click', onTagClick);
+        window.removeEventListener('popstate', syncFromUrl);
+      }, { once: true });
+    }
+
+    syncFromUrl();
+  }
+
+  document.addEventListener('astro:page-load', initMagazineFeed);
+  initMagazineFeed();
+</script>
+
 <style>
-  .magazine-page {
+  .mag-preview-strip {
+    padding-top: var(--space-3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-divider);
+    font-size: 0.75rem;
+    letter-spacing: 0.02em;
+    color: var(--color-secondary);
+  }
+
+  .mag-page {
+    --font-mag-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, Cambria,
+      'Times New Roman', serif;
     padding-top: var(--space-6);
-    padding-bottom: var(--space-12);
+    padding-bottom: var(--space-16);
   }
 
   @media (min-width: 768px) {
-    .magazine-page {
-      padding-top: var(--space-12);
+    .mag-page {
+      padding-top: var(--space-8);
     }
   }
 
-  .magazine-opening {
-    max-width: 960px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-  }
-
-  .magazine-kicker {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-accent);
-    letter-spacing: 0.01em;
-  }
-
-  .magazine-title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: clamp(2.125rem, 5.4vw, 4rem);
-    line-height: 1.01;
-    letter-spacing: -0.03em;
-    color: var(--color-ink);
-  }
-
-  .magazine-rule {
-    width: 100%;
-    height: 2px;
-    background-color: var(--color-accent);
-    margin-block: var(--space-6) var(--space-8);
-  }
-
-  @media (min-width: 900px) {
-    .magazine-rule {
-      margin-block: var(--space-8) var(--space-12);
-    }
-  }
-
-  .magazine-body-grid {
+  /* Hero */
+  .mag-hero {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-8);
+    padding-bottom: var(--space-8);
+    border-bottom: 1px solid var(--color-divider);
   }
 
-  @media (min-width: 900px) {
-    .magazine-body-grid {
-      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  @media (min-width: 960px) {
+    .mag-hero {
+      grid-template-columns: minmax(0, 1.45fr) minmax(0, 0.85fr);
       gap: var(--space-12);
       align-items: start;
     }
   }
 
-  .magazine-statement {
+  .mag-hero[hidden] {
+    display: none;
+  }
+
+  .mag-lead {
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
-    font-size: 1.0625rem;
-    line-height: 1.65;
+  }
+
+  .mag-lead-media,
+  .mag-card-media {
+    display: block;
+    text-decoration: none;
+  }
+
+  .mag-stage {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius-tile);
+    padding: var(--space-4);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
     color: var(--color-ink);
-    max-width: 58ch;
+    overflow: hidden;
   }
 
-  .magazine-themes-heading {
-    font-size: 0.875rem;
+  .mag-stage--lead {
+    aspect-ratio: 16 / 10;
+    padding: var(--space-6);
+  }
+
+  .mag-stage--card {
+    aspect-ratio: 16 / 10;
+  }
+
+  .mag-stage-kicker {
+    font-size: 0.75rem;
     font-weight: 600;
-    color: var(--color-secondary);
-    margin-bottom: var(--space-4);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.85;
   }
 
-  .theme-list {
+  .mag-stage-mark {
+    align-self: flex-end;
+    font-family: var(--font-mag-serif);
+    font-style: italic;
+    font-weight: 700;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 0.9;
+    opacity: 0.22;
+    user-select: none;
+  }
+
+  .mag-stage-num {
+    align-self: flex-end;
+    font-family: var(--font-mag-serif);
+    font-style: italic;
+    font-size: 1.5rem;
+    line-height: 1;
+    opacity: 0.3;
+  }
+
+  .mag-lead-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .mag-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.8125rem;
+    color: var(--color-secondary);
+  }
+
+  .mag-tag-link {
+    font-weight: 600;
+    color: var(--section-magazine);
+    text-decoration: none;
+  }
+
+  .mag-tag-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .mag-lead-title {
+    font-family: var(--font-mag-serif);
+    font-weight: 700;
+    font-size: clamp(1.875rem, 4vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .mag-lead-title a,
+  .mag-secondary-title a,
+  .mag-card-title a {
+    text-decoration: none;
+  }
+
+  .mag-lead-title a:hover,
+  .mag-secondary-title a:hover,
+  .mag-card-title a:hover {
+    color: var(--section-magazine);
+  }
+
+  .mag-lead-excerpt {
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--color-secondary);
+    max-width: 60ch;
+  }
+
+  .mag-byline {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  /* Secondary list */
+  .mag-secondary-list {
+    display: flex;
+    flex-direction: column;
     border-top: 1px solid var(--color-divider);
   }
 
-  .theme-item {
-    padding-block: var(--space-4);
-    border-bottom: 1px solid var(--color-divider);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
+  @media (min-width: 960px) {
+    .mag-secondary-list {
+      border-top: 0;
+      border-left: 1px solid var(--color-divider);
+      padding-left: var(--space-8);
+    }
   }
 
-  .theme-name {
-    font-family: var(--font-display);
-    font-weight: 600;
-    font-size: 1.125rem;
-    line-height: 1.25;
+  .mag-secondary-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-block: var(--space-6);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  @media (min-width: 960px) {
+    .mag-secondary-card:first-child {
+      padding-top: 0;
+    }
+  }
+
+  .mag-secondary-title {
+    font-family: var(--font-mag-serif);
+    font-weight: 700;
+    font-size: 1.375rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
     color: var(--color-ink);
   }
 
-  .theme-detail {
+  .mag-secondary-excerpt {
     font-size: 0.9375rem;
-    line-height: 1.55;
+    line-height: 1.5;
     color: var(--color-secondary);
+  }
+
+  /* Filter header */
+  .mag-filter-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .mag-filter-header[hidden] {
+    display: none;
+  }
+
+  .mag-filter-kicker {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--section-magazine);
+    margin-bottom: 4px;
+  }
+
+  .mag-filter-title {
+    font-family: var(--font-mag-serif);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .mag-filter-desc {
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    color: var(--color-secondary);
+    max-width: 56ch;
+  }
+
+  .mag-clear-filter {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-divider);
+  }
+
+  .mag-clear-filter:hover {
+    color: var(--section-magazine);
+    text-decoration-color: var(--section-magazine);
+  }
+
+  /* Feed grid */
+  .mag-feed-section {
+    padding-top: var(--space-8);
+  }
+
+  .mag-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+  }
+
+  .mag-section-heading {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-secondary);
+  }
+
+  .mag-count {
+    font-size: 0.8125rem;
+    color: var(--color-secondary);
+  }
+
+  .mag-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-8) var(--space-6);
+  }
+
+  @media (min-width: 640px) {
+    .mag-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .mag-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .mag-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .mag-card[hidden] {
+    display: none;
+  }
+
+  .mag-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .mag-card-title {
+    font-family: var(--font-mag-serif);
+    font-weight: 700;
+    font-size: 1.25rem;
+    line-height: 1.22;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+
+  .mag-card-excerpt {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+    color: var(--color-secondary);
+  }
+
+  .mag-empty {
+    padding-block: var(--space-12);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .mag-empty[hidden] {
+    display: none;
+  }
+
+  .mag-empty-title {
+    font-family: var(--font-mag-serif);
+    font-size: 1.25rem;
+    color: var(--color-ink);
   }
 </style>

@@ -1,0 +1,899 @@
+---
+import {
+  getPublishedMagazinePosts,
+  getVisibleMagazineNavItems,
+} from '../lib/magazine';
+
+interface Props {
+  /** Active tag slug (e.g. 'latest', 'politics', 'economy') */
+  activeTag?: string;
+}
+
+const { activeTag = 'latest' } = Astro.props;
+const posts = getPublishedMagazinePosts();
+const navItems = getVisibleMagazineNavItems(posts);
+
+const siteLinks = [
+  { label: 'Home', href: '/' },
+  { label: 'Store', href: '/store/' },
+  { label: 'Magazine', href: '/magazine/' },
+  { label: 'Learn', href: '/learn/' },
+  { label: 'Tools', href: '/tools/' },
+];
+---
+
+<div class="mag-nav-root" data-mag-nav-root>
+  <!-- Row 1: scrolls away -->
+  <header class="mag-masthead" role="banner">
+    <div class="container mag-masthead-inner">
+      <div class="mag-masthead-left">
+        <button
+          type="button"
+          class="mag-text-btn"
+          data-mag-menu-open
+          aria-controls="mag-menu-dialog"
+          aria-expanded="false"
+          aria-label="Open magazine menu"
+        >
+          <svg
+            class="mag-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="square"
+            aria-hidden="true"
+          >
+            <line x1="3" y1="6.5" x2="21" y2="6.5" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="17.5" x2="21" y2="17.5" />
+          </svg>
+          <span class="mag-btn-label">Menu</span>
+        </button>
+
+        <button
+          type="button"
+          class="mag-text-btn"
+          data-mag-search-toggle
+          aria-controls="mag-search-panel"
+          aria-expanded="false"
+          aria-label="Search magazine"
+        >
+          <svg
+            class="mag-icon"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="6.75" />
+            <line x1="16" y1="16" x2="20.5" y2="20.5" />
+          </svg>
+          <span class="mag-btn-label">Search</span>
+        </button>
+      </div>
+
+      <div class="mag-masthead-center">
+        <a class="mag-wordmark" href="/magazine/" aria-label="Proudly Pakistani Magazine">
+          <span class="mag-wordmark-top">Proudly Pakistani</span>
+          <span class="mag-wordmark-sub">Magazine</span>
+        </a>
+      </div>
+
+      <div class="mag-masthead-right">
+        <button
+          type="button"
+          class="mag-text-btn mag-text-btn--right"
+          data-mag-newsletter-open
+          aria-controls="mag-newsletter-dialog"
+        >
+          <span class="mag-btn-label--always">Newsletter</span>
+        </button>
+        <span class="mag-rule-sep" aria-hidden="true"></span>
+        <button
+          type="button"
+          class="mag-text-btn mag-text-btn--right mag-text-btn--signin"
+          data-mag-signin-open
+          aria-controls="mag-signin-dialog"
+        >
+          <span class="mag-btn-label--always">Sign in</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Expandable search bar (thin rules, no filled buttons) -->
+    <div id="mag-search-panel" class="mag-search-panel" hidden data-mag-search-panel>
+      <div class="container mag-search-inner">
+        <form class="mag-search-form" action="/magazine/" method="get" data-mag-search-form>
+          <label class="sr-only" for="mag-search-input">Search magazine stories</label>
+          <input
+            id="mag-search-input"
+            class="mag-search-input"
+            type="search"
+            name="q"
+            placeholder="Search essays, reporting, authors, or topics"
+            autocomplete="off"
+            enterkeyhint="search"
+            data-mag-search-input
+          />
+          <button type="submit" class="mag-inline-link">Search</button>
+          <button
+            type="button"
+            class="mag-inline-link mag-inline-link--muted"
+            data-mag-search-close
+            aria-label="Close search"
+          >
+            Close
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- Row 2: sticky section bar (outside Row 1 header so Row 1 scrolls away cleanly) -->
+<nav
+  class="mag-section-bar"
+  aria-label="Magazine sections"
+  data-mag-section-bar
+  transition:name="magazine-section-bar"
+  transition:animate="none"
+>
+  <div class="container mag-section-inner">
+    <ul class="mag-section-list" role="list">
+      {navItems.map((item) => {
+        const isCurrent = activeTag === item.slug;
+        return (
+          <li class="mag-section-item">
+            <a
+              class="mag-section-link"
+              href={item.href}
+              data-mag-tag-link={item.slug}
+              aria-current={isCurrent ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</nav>
+
+<!-- Menu Drawer (includes site sections so mobile rail collapse never traps users) -->
+<dialog id="mag-menu-dialog" class="mag-dialog mag-drawer" aria-label="Magazine and site navigation" data-mag-menu-dialog>
+  <div class="mag-dialog-head">
+    <span class="mag-dialog-brand">
+      Proudly Pakistani <span class="mag-dialog-brand-slash">/</span> Magazine
+    </span>
+    <button type="button" class="mag-inline-link" data-mag-dialog-close>Close</button>
+  </div>
+
+  <div class="mag-drawer-body">
+    <section aria-labelledby="mag-drawer-sections">
+      <h2 id="mag-drawer-sections" class="mag-drawer-heading">Sections</h2>
+      <ul class="mag-drawer-list">
+        {navItems.map((item) => (
+          <li>
+            <a
+              class="mag-drawer-link"
+              href={item.href}
+              data-mag-drawer-tag={item.slug}
+              aria-current={activeTag === item.slug ? 'page' : undefined}
+            >
+              <span>{item.label}</span>
+              <span class="mag-drawer-count">{item.count}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="mag-drawer-site">
+      <h2 id="mag-drawer-site" class="mag-drawer-heading">Proudly Pakistani</h2>
+      <ul class="mag-drawer-list">
+        {siteLinks.map((link) => (
+          <li>
+            <a
+              class="mag-drawer-link"
+              href={link.href}
+              aria-current={link.label === 'Magazine' ? 'true' : undefined}
+            >
+              <span>{link.label}</span>
+              <span class="mag-drawer-arrow" aria-hidden="true">→</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <div class="mag-drawer-actions">
+      <button type="button" class="mag-inline-link" data-mag-newsletter-open>Newsletter</button>
+      <span class="mag-rule-sep" aria-hidden="true"></span>
+      <button type="button" class="mag-inline-link" data-mag-signin-open>Sign in</button>
+    </div>
+  </div>
+</dialog>
+
+<!-- Newsletter Dialog -->
+<dialog id="mag-newsletter-dialog" class="mag-dialog mag-modal" aria-labelledby="mag-newsletter-title" data-mag-newsletter-dialog>
+  <div class="mag-dialog-head">
+    <h2 id="mag-newsletter-title" class="mag-modal-title">Newsletter</h2>
+    <button type="button" class="mag-inline-link" data-mag-dialog-close>Close</button>
+  </div>
+  <div class="mag-modal-body">
+    <p class="mag-modal-copy">
+      A weekly note from Proudly Pakistani Magazine — new essays, reporting, and reading recommendations.
+    </p>
+    <form class="mag-modal-form" data-mag-preview-form="newsletter">
+      <label class="mag-field">
+        <span class="mag-field-label">Email address</span>
+        <input
+          class="mag-field-input"
+          type="email"
+          name="email"
+          placeholder="you@example.com"
+          required
+        />
+      </label>
+      <div class="mag-modal-actions">
+        <button type="submit" class="mag-outline-btn">Subscribe</button>
+      </div>
+      <p class="mag-form-note" hidden data-mag-form-feedback role="status"></p>
+    </form>
+  </div>
+</dialog>
+
+<!-- Sign in Dialog -->
+<dialog id="mag-signin-dialog" class="mag-dialog mag-modal" aria-labelledby="mag-signin-title" data-mag-signin-dialog>
+  <div class="mag-dialog-head">
+    <h2 id="mag-signin-title" class="mag-modal-title">Sign in</h2>
+    <button type="button" class="mag-inline-link" data-mag-dialog-close>Close</button>
+  </div>
+  <div class="mag-modal-body">
+    <p class="mag-modal-copy">
+      Enter your email to receive a magic sign-in link for your Ghost reader account.
+    </p>
+    <form class="mag-modal-form" data-mag-preview-form="signin">
+      <label class="mag-field">
+        <span class="mag-field-label">Email address</span>
+        <input
+          class="mag-field-input"
+          type="email"
+          name="email"
+          placeholder="you@example.com"
+          required
+        />
+      </label>
+      <div class="mag-modal-actions">
+        <button type="submit" class="mag-outline-btn">Send sign-in link</button>
+      </div>
+      <p class="mag-form-note" hidden data-mag-form-feedback role="status"></p>
+    </form>
+  </div>
+</dialog>
+
+<script>
+  function initMagazineNav(): void {
+    const searchToggle = document.querySelector<HTMLButtonElement>('[data-mag-search-toggle]');
+    const searchPanel = document.querySelector<HTMLElement>('[data-mag-search-panel]');
+    const searchClose = document.querySelector<HTMLButtonElement>('[data-mag-search-close]');
+    const searchInput = document.querySelector<HTMLInputElement>('[data-mag-search-input]');
+    const searchForm = document.querySelector<HTMLFormElement>('[data-mag-search-form]');
+
+    const menuDialog = document.querySelector<HTMLDialogElement>('[data-mag-menu-dialog]');
+    const newsletterDialog = document.querySelector<HTMLDialogElement>('[data-mag-newsletter-dialog]');
+    const signinDialog = document.querySelector<HTMLDialogElement>('[data-mag-signin-dialog]');
+
+    // Avoid double-binding on the same DOM elements
+    const root = document.querySelector<HTMLElement>('[data-mag-nav-root]');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    // Sync search input with URL query
+    const params = new URLSearchParams(window.location.search);
+    const currentQ = params.get('q') ?? '';
+    if (searchInput && currentQ) {
+      searchInput.value = currentQ;
+      if (searchPanel && searchToggle) {
+        searchPanel.hidden = false;
+        searchToggle.setAttribute('aria-expanded', 'true');
+      }
+    }
+
+    const closeSearch = () => {
+      if (!searchPanel || !searchToggle) return;
+      searchPanel.hidden = true;
+      searchToggle.setAttribute('aria-expanded', 'false');
+    };
+
+    searchToggle?.addEventListener('click', () => {
+      if (!searchPanel) return;
+      const isOpen = !searchPanel.hidden;
+      searchPanel.hidden = isOpen;
+      searchToggle.setAttribute('aria-expanded', String(!isOpen));
+      if (!isOpen) {
+        searchInput?.focus();
+      }
+    });
+
+    searchClose?.addEventListener('click', () => {
+      closeSearch();
+      searchToggle?.focus();
+    });
+
+    searchForm?.addEventListener('submit', (event) => {
+      const isIndex = window.location.pathname === '/magazine/' || window.location.pathname === '/magazine';
+      if (isIndex && searchInput) {
+        event.preventDefault();
+        const q = searchInput.value.trim();
+        document.dispatchEvent(new CustomEvent('pp:magazine-search', { detail: { query: q } }));
+      }
+    });
+
+    // Dialog open buttons
+    document.querySelectorAll<HTMLButtonElement>('[data-mag-menu-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        closeSearch();
+        if (menuDialog && !menuDialog.open) {
+          menuDialog.showModal();
+          btn.setAttribute('aria-expanded', 'true');
+        }
+      });
+    });
+
+    menuDialog?.addEventListener('close', () => {
+      document.querySelectorAll<HTMLButtonElement>('[data-mag-menu-open]').forEach((btn) => {
+        btn.setAttribute('aria-expanded', 'false');
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-mag-newsletter-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (menuDialog?.open) menuDialog.close();
+        closeSearch();
+        if (newsletterDialog && !newsletterDialog.open) {
+          newsletterDialog.showModal();
+        }
+      });
+    });
+
+    document.querySelectorAll<HTMLButtonElement>('[data-mag-signin-open]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (menuDialog?.open) menuDialog.close();
+        closeSearch();
+        if (signinDialog && !signinDialog.open) {
+          signinDialog.showModal();
+        }
+      });
+    });
+
+    // Close controls & backdrop clicks
+    document.querySelectorAll<HTMLDialogElement>('.mag-dialog').forEach((dialog) => {
+      dialog.querySelectorAll<HTMLButtonElement>('[data-mag-dialog-close]').forEach((btn) => {
+        btn.addEventListener('click', () => dialog.close());
+      });
+      dialog.addEventListener('click', (event) => {
+        if (event.target === dialog) {
+          dialog.close();
+        }
+      });
+    });
+
+    // Close menu drawer when clicking a tag link on index
+    menuDialog?.querySelectorAll<HTMLAnchorElement>('[data-mag-drawer-tag]').forEach((link) => {
+      link.addEventListener('click', () => {
+        menuDialog.close();
+      });
+    });
+
+    // Preview forms (no live Ghost backend yet)
+    document.querySelectorAll<HTMLFormElement>('[data-mag-preview-form]').forEach((form) => {
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        const feedback = form.querySelector<HTMLElement>('[data-mag-form-feedback]');
+        const kind = form.dataset.magPreviewForm;
+        if (feedback) {
+          feedback.hidden = false;
+          feedback.textContent =
+            kind === 'newsletter'
+              ? 'Preview mode: Ghost newsletter subscriptions will go live once connected.'
+              : 'Preview mode: Ghost member sign-in links will go live once connected.';
+        }
+      });
+    });
+  }
+
+  document.addEventListener('astro:page-load', initMagazineNav);
+  initMagazineNav();
+</script>
+
+<style>
+  /* Editorial serif stack tuned for masthead & magazine wordmark */
+  .mag-masthead,
+  .mag-section-bar,
+  .mag-dialog {
+    --font-mag-serif: 'Iowan Old Style', 'Palatino Linotype', 'Book Antiqua', Georgia, Cambria,
+      'Times New Roman', serif;
+  }
+
+  /* Row 1: scrolls away */
+  .mag-masthead {
+    background-color: var(--color-canvas);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .mag-masthead-inner {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 62px;
+    padding-block: 10px;
+  }
+
+  @media (min-width: 768px) {
+    .mag-masthead-inner {
+      min-height: 82px;
+      padding-block: 14px;
+      gap: var(--space-4);
+    }
+  }
+
+  .mag-masthead-left {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .mag-masthead-left {
+      gap: var(--space-6);
+    }
+  }
+
+  .mag-masthead-center {
+    display: flex;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .mag-wordmark {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    color: var(--color-ink);
+    line-height: 1;
+    padding-block: 2px;
+  }
+
+  .mag-wordmark-top {
+    font-family: var(--font-mag-serif);
+    font-weight: 700;
+    font-size: clamp(1rem, 2.7vw, 1.55rem);
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+    white-space: nowrap;
+  }
+
+  .mag-wordmark-sub {
+    margin-top: 3px;
+    font-family: var(--font-mag-serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: clamp(0.75rem, 1.5vw, 0.9375rem);
+    letter-spacing: 0.04em;
+    color: var(--section-magazine);
+  }
+
+  .mag-masthead-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  @media (min-width: 768px) {
+    .mag-masthead-right {
+      gap: var(--space-4);
+    }
+  }
+
+  .mag-rule-sep {
+    width: 1px;
+    height: 14px;
+    background-color: var(--color-divider);
+    flex-shrink: 0;
+  }
+
+  /* Unfilled editorial text buttons */
+  .mag-text-btn {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 6px 2px;
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--color-ink);
+    cursor: pointer;
+    white-space: nowrap;
+    text-decoration: none;
+    transition: color var(--duration-fade) ease;
+  }
+
+  .mag-text-btn:hover {
+    color: var(--section-magazine);
+  }
+
+  .mag-text-btn--signin {
+    text-decoration: underline;
+    text-decoration-color: var(--color-divider);
+    text-underline-offset: 4px;
+  }
+
+  .mag-text-btn--signin:hover {
+    text-decoration-color: var(--section-magazine);
+  }
+
+  .mag-icon {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+
+  .mag-btn-label {
+    display: none;
+  }
+
+  @media (min-width: 640px) {
+    .mag-btn-label {
+      display: inline;
+    }
+  }
+
+  @media (max-width: 440px) {
+    .mag-text-btn--right {
+      font-size: 0.75rem;
+    }
+  }
+
+  /* Inline search drawer under Row 1 */
+  .mag-search-panel {
+    border-top: 1px solid var(--color-divider);
+    background-color: var(--color-canvas);
+  }
+
+  .mag-search-panel[hidden] {
+    display: none;
+  }
+
+  .mag-search-inner {
+    padding-block: 10px;
+  }
+
+  .mag-search-form {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    max-width: 720px;
+    margin-inline: auto;
+  }
+
+  .mag-search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-ink);
+    padding: 8px 0;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+
+  .mag-search-input:focus {
+    outline: none;
+    border-bottom-color: var(--section-magazine);
+  }
+
+  .mag-inline-link {
+    appearance: none;
+    background: transparent;
+    border: 0;
+    padding: 6px 2px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    text-decoration-color: var(--color-divider);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .mag-inline-link:hover {
+    color: var(--section-magazine);
+    text-decoration-color: var(--section-magazine);
+  }
+
+  .mag-inline-link--muted {
+    color: var(--color-secondary);
+    font-weight: 500;
+  }
+
+  /* Row 2: Sticky section navigation */
+  .mag-section-bar {
+    position: sticky;
+    top: 0;
+    z-index: 35;
+    background-color: var(--color-canvas);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .mag-section-inner {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  @media (min-width: 900px) {
+    .mag-section-inner {
+      justify-content: center;
+    }
+  }
+
+  .mag-section-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    width: 100%;
+    padding-block: 0;
+  }
+
+  .mag-section-list::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .mag-section-list {
+      width: auto;
+      gap: var(--space-6);
+      justify-content: center;
+    }
+  }
+
+  .mag-section-item {
+    flex: 0 0 auto;
+  }
+
+  .mag-section-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-block: 10px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+    color: var(--color-secondary);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--duration-fade) ease;
+  }
+
+  .mag-section-link:hover {
+    color: var(--color-ink);
+  }
+
+  .mag-section-link[aria-current='page'] {
+    color: var(--section-magazine);
+    font-weight: 600;
+  }
+
+  .mag-section-link[aria-current='page']::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background-color: var(--section-magazine);
+  }
+
+  /* Dialogs (drawer + modals) */
+  .mag-dialog {
+    padding: 0;
+    border: 1px solid var(--color-divider);
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    max-width: 100vw;
+    max-height: 100dvh;
+  }
+
+  .mag-dialog::backdrop {
+    background-color: rgba(24, 27, 43, 0.36);
+  }
+
+  .mag-drawer {
+    margin: 0;
+    height: 100dvh;
+    width: min(360px, 88vw);
+    border-top: 0;
+    border-bottom: 0;
+    border-left: 0;
+  }
+
+  .mag-modal {
+    margin: auto;
+    width: min(440px, 92vw);
+  }
+
+  .mag-dialog-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) var(--space-6);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .mag-dialog-brand {
+    font-family: var(--font-mag-serif);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--color-ink);
+  }
+
+  .mag-dialog-brand-slash {
+    color: var(--section-magazine);
+    font-weight: 400;
+  }
+
+  .mag-drawer-body {
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    overflow-y: auto;
+  }
+
+  .mag-drawer-heading {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-secondary);
+    padding-bottom: var(--space-2);
+    border-bottom: 1px solid var(--color-divider);
+  }
+
+  .mag-drawer-list {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mag-drawer-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 11px;
+    border-bottom: 1px solid var(--color-divider);
+    text-decoration: none;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-ink);
+  }
+
+  .mag-drawer-link:hover,
+  .mag-drawer-link[aria-current='page'],
+  .mag-drawer-link[aria-current='true'] {
+    color: var(--section-magazine);
+  }
+
+  .mag-drawer-count,
+  .mag-drawer-arrow {
+    font-size: 0.8125rem;
+    color: var(--color-secondary);
+  }
+
+  .mag-drawer-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    padding-top: var(--space-2);
+  }
+
+  .mag-modal-title {
+    font-family: var(--font-mag-serif);
+    font-size: 1.375rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .mag-modal-body {
+    padding: var(--space-6);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .mag-modal-copy {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--color-secondary);
+  }
+
+  .mag-modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .mag-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .mag-field-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-ink);
+  }
+
+  .mag-field-input {
+    width: 100%;
+    padding: 10px 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid var(--color-ink);
+    font-size: 0.9375rem;
+    color: var(--color-ink);
+  }
+
+  .mag-field-input:focus {
+    outline: none;
+    border-bottom-color: var(--section-magazine);
+  }
+
+  .mag-outline-btn {
+    appearance: none;
+    background: transparent;
+    border: 1px solid var(--color-ink);
+    color: var(--color-ink);
+    padding: 10px 18px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: border-color var(--duration-fade) ease, color var(--duration-fade) ease;
+  }
+
+  .mag-outline-btn:hover {
+    border-color: var(--section-magazine);
+    color: var(--section-magazine);
+  }
+
+  .mag-form-note {
+    font-size: 0.8125rem;
+    color: var(--section-magazine);
+    line-height: 1.45;
+  }
+</style>
