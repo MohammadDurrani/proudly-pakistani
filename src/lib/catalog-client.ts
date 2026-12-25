@@ -1,4 +1,6 @@
-import { getSlugFromProductPath, isProductBrowsePath } from './catalog-routes';
+import { navigate } from 'astro:transitions/client';
+import { catalogPath, categoryPath, getSlugFromProductPath, isProductBrowsePath } from './catalog-routes';
+import { initStoreNav, registerStoreNavLifecycle } from './store-nav-client';
 
 interface SavedCatalogSnapshot {
   slug: string;
@@ -16,11 +18,31 @@ interface NavStateLike {
 interface FilterState {
   q: string;
   dept: string;
+  view: string;
   price: string;
   city: string;
   maker: string;
   sort: string;
 }
+
+const PRICE_LABELS: Record<string, string> = {
+  'under-500': 'Under Rs 500',
+  '500-1500': 'Rs 500 – 1,500',
+  '1500-3000': 'Rs 1,500 – 3,000',
+  'over-3000': 'Over Rs 3,000',
+  unlisted: 'Price unlisted',
+};
+
+const VIEW_LABELS: Record<string, string> = {
+  new: 'New this week',
+  'staff-picks': 'Staff picks',
+};
+
+const SORT_LABELS: Record<string, string> = {
+  'price-asc': 'Price: Low to high',
+  'price-desc': 'Price: High to low',
+  'name-asc': 'Name: A to Z',
+};
 
 const SNAPSHOT_STORAGE_KEY = 'pp-catalog-snapshots';
 const BATCH_SIZE = 24;
@@ -90,6 +112,7 @@ function readFilters(url: URL): FilterState {
   return {
     q: url.searchParams.get('q') ?? '',
     dept: url.searchParams.get('dept') ?? '',
+    view: url.searchParams.get('view') ?? '',
     price: url.searchParams.get('price') ?? '',
     city: url.searchParams.get('city') ?? '',
     maker: url.searchParams.get('maker') ?? '',
@@ -101,6 +124,7 @@ function hasActiveFilters(state: FilterState): boolean {
   return Boolean(
     state.q.trim() ||
     state.dept ||
+    state.view ||
     state.price ||
     state.city ||
     state.maker ||
@@ -108,7 +132,7 @@ function hasActiveFilters(state: FilterState): boolean {
   );
 }
 
-function updateUrlState(state: FilterState): void {
+function updateUrlState(state: FilterState, mode: 'replace' | 'push' = 'replace'): void {
   const url = new URL(window.location.href);
   const setOrDelete = (key: string, val: string, defaultVal = '') => {
     const trimmed = val.trim();
@@ -120,6 +144,7 @@ function updateUrlState(state: FilterState): void {
   };
   setOrDelete('q', state.q);
   setOrDelete('dept', state.dept);
+  setOrDelete('view', state.view);
   setOrDelete('price', state.price);
   setOrDelete('city', state.city);
   setOrDelete('maker', state.maker);
@@ -128,11 +153,20 @@ function updateUrlState(state: FilterState): void {
   const nextUrl = `${url.pathname}${url.search}${url.hash}`;
   const currentUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (nextUrl !== currentUrl) {
-    window.history.replaceState(window.history.state, '', nextUrl);
+    if (mode === 'push') {
+      window.history.pushState(window.history.state, '', nextUrl);
+    } else {
+      window.history.replaceState(window.history.state, '', nextUrl);
+    }
   }
 }
 
+function getScopeDept(doc: Document): string {
+  return doc.querySelector<HTMLElement>('[data-product-grid]')?.dataset.scopeDept ?? '';
+}
+
 function syncControlsDom(doc: Document, state: FilterState): void {
+  const scopeDept = getScopeDept(doc);
   const searchInput = doc.querySelector<HTMLInputElement>('[data-search-input]');
   if (searchInput && searchInput.value !== state.q) {
     searchInput.value = state.q;
@@ -143,7 +177,7 @@ function syncControlsDom(doc: Document, state: FilterState): void {
   }
 
   doc.querySelectorAll<HTMLSelectElement>('[data-filter-dept]').forEach((el) => {
-    el.value = state.dept;
+    el.value = scopeDept || state.dept;
   });
   doc.querySelectorAll<HTMLSelectElement>('[data-filter-price]').forEach((el) => {
     el.value = state.price;
@@ -158,12 +192,101 @@ function syncControlsDom(doc: Document, state: FilterState): void {
     el.value = state.sort || 'featured';
   });
 
-  const activeCount = [state.dept, state.price, state.city, state.maker].filter(Boolean).length;
+  const activeCount = [scopeDept ? '' : state.dept, state.view, state.price, state.city, state.maker].filter(Boolean).length;
   const badge = doc.querySelector<HTMLElement>('[data-filter-badge]');
   if (badge) {
     badge.textContent = activeCount > 0 ? String(activeCount) : '';
     badge.hidden = activeCount === 0;
   }
+
+  renderActiveFilterChips(doc, state, scopeDept);
+}
+
+function getOptionLabel(doc: Document, selector: string, value: string): string {
+  const select = doc.querySelector<HTMLSelectElement>(selector);
+  if (select) {
+    const match = Array.from(select.options).find(
+      (opt) => opt.value.toLowerCase() === value.toLowerCase()
+    );
+    if (match?.textContent) return match.textContent.trim();
+  }
+  return value;
+}
+
+function renderActiveFilterChips(doc: Document, state: FilterState, scopeDept: string): void {
+  const container = doc.querySelector<HTMLElement>('[data-active-filters]');
+  if (!container) return;
+
+  const chips: Array<{ field: keyof FilterState; label: string }> = [];
+
+  if (state.q.trim()) {
+    chips.push({ field: 'q', label: `Search: “${state.q.trim()}”` });
+  }
+  if (!scopeDept && state.dept) {
+    chips.push({
+      field: 'dept',
+      label: getOptionLabel(doc, '[data-filter-dept]', state.dept),
+    });
+  }
+  if (state.view) {
+    chips.push({
+      field: 'view',
+      label: VIEW_LABELS[state.view] ?? state.view,
+    });
+  }
+  if (state.price) {
+    chips.push({
+      field: 'price',
+      label: PRICE_LABELS[state.price] ?? state.price,
+    });
+  }
+  if (state.city) {
+    chips.push({
+      field: 'city',
+      label: getOptionLabel(doc, '[data-filter-city]', state.city),
+    });
+  }
+  if (state.maker) {
+    chips.push({
+      field: 'maker',
+      label: getOptionLabel(doc, '[data-filter-maker]', state.maker),
+    });
+  }
+  if (state.sort && state.sort !== 'featured') {
+    chips.push({
+      field: 'sort',
+      label: SORT_LABELS[state.sort] ?? state.sort,
+    });
+  }
+
+  container.innerHTML = '';
+  container.hidden = chips.length === 0;
+  if (chips.length === 0) return;
+
+  for (const chip of chips) {
+    const btn = doc.createElement('button');
+    btn.type = 'button';
+    btn.className = 'active-filter-chip';
+    btn.dataset.removeFilter = chip.field;
+    btn.setAttribute('aria-label', `Remove filter: ${chip.label}`);
+
+    const text = doc.createElement('span');
+    text.textContent = chip.label;
+    const close = doc.createElement('span');
+    close.className = 'active-filter-chip-x';
+    close.setAttribute('aria-hidden', 'true');
+    close.textContent = '×';
+
+    btn.append(text, close);
+    container.appendChild(btn);
+  }
+
+  const clearAll = doc.createElement('button');
+  clearAll.type = 'button';
+  clearAll.className = 'active-filter-clear-all';
+  clearAll.dataset.resetFilters = '';
+  clearAll.textContent = 'Clear all';
+  container.appendChild(clearAll);
 }
 
 function matchesPrice(rawPrice: string | undefined, range: string): boolean {
@@ -192,24 +315,39 @@ function applyFilterToDocument(
     currentBatchLimit = BATCH_SIZE;
   }
 
+  const scopeDept = getScopeDept(doc);
   const cards = Array.from(grid.querySelectorAll<HTMLElement>('[data-product-card]'));
   const terms = state.q.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const deptFilter = state.dept.toLowerCase();
+  const deptFilter = scopeDept ? '' : state.dept.toLowerCase();
   const cityFilter = state.city.toLowerCase();
   const makerFilter = state.maker.toLowerCase();
 
   const matching: HTMLElement[] = [];
 
   for (const card of cards) {
-    const { name = '', maker = '', categoryLabel = '', department = '', category = '', city = '', price = '' } = card.dataset;
+    const {
+      name = '',
+      maker = '',
+      categoryLabel = '',
+      department = '',
+      category = '',
+      city = '',
+      price = '',
+      isNew = 'false',
+      staffPick = 'false',
+    } = card.dataset;
     const searchableText = [name, maker, categoryLabel, department, city].join(' ');
     const matchQ = terms.every((term) => searchableText.includes(term));
     const matchDept = !deptFilter || department === deptFilter || category === deptFilter;
+    const matchView =
+      !state.view ||
+      (state.view === 'new' && isNew === 'true') ||
+      (state.view === 'staff-picks' && staffPick === 'true');
     const matchCity = !cityFilter || city === cityFilter;
     const matchMaker = !makerFilter || maker === makerFilter;
     const matchPrice = matchesPrice(price, state.price);
 
-    if (matchQ && matchDept && matchCity && matchMaker && matchPrice) {
+    if (matchQ && matchDept && matchView && matchCity && matchMaker && matchPrice) {
       matching.push(card);
     } else {
       card.hidden = true;
@@ -424,6 +562,7 @@ function initFilterSheet(): void {
 }
 
 export function initCatalogControls(): void {
+  initStoreNav();
   initPromoCarousel();
   initFilterSheet();
 
@@ -438,18 +577,28 @@ export function initCatalogControls(): void {
     });
   }
 
-  const readCurrentState = (): FilterState => ({
-    q: document.querySelector<HTMLInputElement>('[data-search-input]')?.value ?? '',
-    dept: document.querySelector<HTMLSelectElement>('[data-filter-dept]')?.value ?? '',
-    price: document.querySelector<HTMLSelectElement>('[data-filter-price]')?.value ?? '',
-    city: document.querySelector<HTMLSelectElement>('[data-filter-city]')?.value ?? '',
-    maker: document.querySelector<HTMLSelectElement>('[data-filter-maker]')?.value ?? '',
-    sort: document.querySelector<HTMLSelectElement>('[data-filter-sort]')?.value ?? 'featured',
-  });
+  const scopeDept = getScopeDept(document);
 
-  const applyAndSync = (next: FilterState, resetBatch = true) => {
+  const readCurrentState = (): FilterState => {
+    const fromUrl = readFilters(new URL(window.location.href));
+    return {
+      q: document.querySelector<HTMLInputElement>('[data-search-input]')?.value ?? fromUrl.q,
+      dept: scopeDept ? '' : (document.querySelector<HTMLSelectElement>('[data-filter-dept]')?.value ?? fromUrl.dept),
+      view: fromUrl.view,
+      price: document.querySelector<HTMLSelectElement>('[data-filter-price]')?.value ?? fromUrl.price,
+      city: document.querySelector<HTMLSelectElement>('[data-filter-city]')?.value ?? fromUrl.city,
+      maker: document.querySelector<HTMLSelectElement>('[data-filter-maker]')?.value ?? fromUrl.maker,
+      sort: document.querySelector<HTMLSelectElement>('[data-filter-sort]')?.value ?? fromUrl.sort,
+    };
+  };
+
+  const applyAndSync = (
+    next: FilterState,
+    resetBatch = true,
+    historyMode: 'replace' | 'push' = 'replace'
+  ) => {
+    updateUrlState(next, historyMode);
     syncControlsDom(document, next);
-    updateUrlState(next);
     applyFilterToDocument(document, next, { resetBatch });
   };
 
@@ -461,7 +610,7 @@ export function initCatalogControls(): void {
   if (searchInput && searchInput.dataset.catalogBound !== 'true') {
     searchInput.dataset.catalogBound = 'true';
     searchInput.addEventListener('input', () => {
-      applyAndSync(readCurrentState(), true);
+      applyAndSync(readCurrentState(), true, 'replace');
     });
   }
 
@@ -470,9 +619,20 @@ export function initCatalogControls(): void {
       if (el.dataset.catalogBound === 'true') return;
       el.dataset.catalogBound = 'true';
       el.addEventListener('change', () => {
+        if (field === 'dept' && scopeDept) {
+          const nextDept = el.value;
+          if (nextDept === scopeDept) return;
+          const sheet = document.querySelector<HTMLDialogElement>('[data-filter-sheet]');
+          if (sheet?.open) sheet.close();
+          const targetUrl = nextDept ? categoryPath(nextDept) : catalogPath;
+          navigate(targetUrl).catch(() => {
+            window.location.assign(targetUrl);
+          });
+          return;
+        }
         const next = readCurrentState();
         next[field] = el.value;
-        applyAndSync(next, true);
+        applyAndSync(next, true, 'push');
       });
     });
   };
@@ -489,16 +649,48 @@ export function initCatalogControls(): void {
     clearBtn.addEventListener('click', () => {
       const next = readCurrentState();
       next.q = '';
-      applyAndSync(next, true);
+      applyAndSync(next, true, 'replace');
       searchInput?.focus({ preventScroll: true });
     });
   }
 
+  // Event delegation for active filter chips & dynamically rendered Clear all
+  const chipsBar = document.querySelector<HTMLElement>('[data-active-filters]');
+  if (chipsBar && chipsBar.dataset.catalogBound !== 'true') {
+    chipsBar.dataset.catalogBound = 'true';
+    chipsBar.addEventListener('click', (event) => {
+      const target = event.target as HTMLElement | null;
+      const removeBtn = target?.closest<HTMLButtonElement>('[data-remove-filter]');
+      if (removeBtn) {
+        const field = removeBtn.dataset.removeFilter as keyof FilterState | undefined;
+        if (!field) return;
+        const next = readCurrentState();
+        next[field] = field === 'sort' ? 'featured' : '';
+        applyAndSync(next, true, 'push');
+        return;
+      }
+      const clearAllBtn = target?.closest<HTMLButtonElement>('[data-reset-filters]');
+      if (clearAllBtn) {
+        applyAndSync(
+          { q: '', dept: '', view: '', price: '', city: '', maker: '', sort: 'featured' },
+          true,
+          'push'
+        );
+        searchInput?.focus({ preventScroll: true });
+      }
+    });
+  }
+
   document.querySelectorAll<HTMLButtonElement>('[data-reset-filters]').forEach((btn) => {
+    if (btn.closest('[data-active-filters]')) return;
     if (btn.dataset.catalogBound === 'true') return;
     btn.dataset.catalogBound = 'true';
     btn.addEventListener('click', () => {
-      applyAndSync({ q: '', dept: '', price: '', city: '', maker: '', sort: 'featured' }, true);
+      applyAndSync(
+        { q: '', dept: '', view: '', price: '', city: '', maker: '', sort: 'featured' },
+        true,
+        'push'
+      );
       searchInput?.focus({ preventScroll: true });
     });
   });
@@ -516,6 +708,8 @@ export function initCatalogControls(): void {
 export function registerCatalogLifecycle(): void {
   if (listenersRegistered) return;
   listenersRegistered = true;
+
+  registerStoreNavLifecycle();
 
   document.addEventListener('astro:before-preparation', (event) => {
     const navEvent = event as unknown as { from?: URL; to?: URL };

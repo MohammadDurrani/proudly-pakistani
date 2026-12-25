@@ -2,13 +2,16 @@
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ProductCard from '../../../components/ProductCard.astro';
 import ProductStage from '../../../components/ProductStage.astro';
+import StoreBreadcrumbs from '../../../components/StoreBreadcrumbs.astro';
+import StoreHeader from '../../../components/StoreHeader.astro';
 import {
   formatPkr,
   getProductIllustrationKey,
   getProductStage,
   getValidatedCatalog,
 } from '../../../lib/catalog';
-import { catalogPath, categoryPath } from '../../../lib/catalog-routes';
+import { categoryPath } from '../../../lib/catalog-routes';
+import { getProductBreadcrumbs, getStoreNavData } from '../../../lib/store-nav';
 
 export function getStaticPaths() {
   const { products, categoryMap } = getValidatedCatalog();
@@ -23,6 +26,11 @@ export function getStaticPaths() {
 
 const { product, category } = Astro.props;
 const { publishedProducts, categoryMap, isDemoMode } = getValidatedCatalog();
+const navData = getStoreNavData();
+const featuredSlugSet = new Set(navData.featuredSlugs);
+const parentDept = category.parentId ? categoryMap.get(category.parentId) : undefined;
+const currentDeptId = parentDept?.id ?? category.id;
+const breadcrumbs = getProductBreadcrumbs(product.name, category, categoryMap);
 const relatedProducts = publishedProducts
   .filter((other) => other.categoryId === product.categoryId && other.slug !== product.slug)
   .slice(0, 6);
@@ -56,14 +64,16 @@ const hasDetails = Boolean(
     </div>
   )}
 
+  <StoreHeader
+    departments={navData.departments}
+    shortcuts={navData.shortcuts}
+    currentDeptId={currentDeptId}
+    showFilterTrigger={false}
+    isLiveSearchPage={false}
+  />
+
   <article class="container detail-page" data-detail-page data-product-slug={product.slug}>
-    <nav class="detail-breadcrumb" aria-label="Breadcrumb">
-      <a href={browsePath} data-back-to-catalog>
-        <span data-back-label>Back to {category.label}</span>
-      </a>
-      <span aria-hidden="true">/</span>
-      <a href={catalogPath}>Store</a>
-    </nav>
+    <StoreBreadcrumbs items={breadcrumbs} class="detail-breadcrumb" />
 
     <div class="detail-layout">
       <!-- Large gallery column -->
@@ -241,6 +251,7 @@ const hasDetails = Boolean(
               headingLevel="h3"
               dense
               showIndividualDemoMark={isDemoMode && other.isDemo}
+              isStaffPick={featuredSlugSet.has(other.slug)}
             />
           ))}
         </div>
@@ -367,19 +378,7 @@ const hasDetails = Boolean(
   }
 
   .detail-breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 8px;
     margin-bottom: var(--space-4);
-    font-size: 0.875rem;
-    color: var(--color-secondary);
-  }
-
-  .detail-breadcrumb a {
-    color: var(--color-primary);
-    font-weight: 600;
-    text-underline-offset: 3px;
   }
 
   .detail-layout {

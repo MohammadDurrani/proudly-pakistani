@@ -1,9 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import FallbackIllustration from './FallbackIllustration.astro';
 import ProductCard from './ProductCard.astro';
+import StoreBreadcrumbs from './StoreBreadcrumbs.astro';
+import StoreHeader from './StoreHeader.astro';
 import type { CategoryRecord } from '../data/catalog';
 import { getValidatedCatalog } from '../lib/catalog';
 import { catalogPath, categoryPath } from '../lib/catalog-routes';
+import { getCategoryBreadcrumbs, getStoreNavData } from '../lib/store-nav';
 
 interface Props {
   scope?: CategoryRecord;
@@ -11,8 +15,16 @@ interface Props {
 
 const { scope } = Astro.props;
 const { activeCategories, categoryMap, publishedProducts, isDemoMode } = getValidatedCatalog();
+const navData = getStoreNavData();
+const featuredSlugSet = new Set(navData.featuredSlugs);
 const departments = activeCategories.filter((category) => !category.parentId);
 const parent = scope?.parentId ? categoryMap.get(scope.parentId) : undefined;
+const currentDeptId = parent?.id ?? scope?.id ?? '';
+const currentNavDept = currentDeptId
+  ? navData.departments.find((d) => d.id === currentDeptId)
+  : undefined;
+const scopeSubcategories = !parent && scope ? (currentNavDept?.subcategories ?? []) : [];
+const scopeBreadcrumbs = scope ? getCategoryBreadcrumbs(scope, categoryMap) : [];
 
 const scopedProducts = scope
   ? publishedProducts.filter(
@@ -44,7 +56,7 @@ const forYourKitchen = scopedProducts
 
 const shelves = [
   { id: 'under-500', title: 'Under Rs 500', href: `${catalogPath}?price=under-500`, items: under500 },
-  { id: 'new-week', title: 'New this week', href: `${catalogPath}?sort=featured`, items: newThisWeek },
+  { id: 'new-week', title: 'New this week', href: `${catalogPath}?view=new`, items: newThisWeek },
   { id: 'sialkot', title: 'Made in Sialkot', href: `${catalogPath}?city=sialkot`, items: madeInSialkot },
   { id: 'kitchen', title: 'For your kitchen', href: `${catalogPath}?dept=${departments.some((d) => d.id === 'kitchen') ? 'kitchen' : 'home-kitchen'}`, items: forYourKitchen },
 ].filter((s) => s.items.length > 0);
@@ -116,45 +128,13 @@ const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(-
     </div>
   )}
 
-  <section class="store-sticky-bar" aria-label="Search and department browsing" data-sticky-controls>
-    <div class="container store-sticky-inner">
-      <div class="store-search-wrap">
-        <label class="sr-only" for="catalog-search">Search store</label>
-        <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="7" />
-          <line x1="16.5" y1="16.5" x2="21" y2="21" />
-        </svg>
-        <input
-          id="catalog-search"
-          class="store-search-input"
-          type="search"
-          name="q"
-          placeholder="Search products, makers, or cities"
-          autocomplete="off"
-          enterkeyhint="search"
-          data-search-input
-        />
-        <button type="button" class="search-clear" aria-label="Clear search" hidden data-search-clear>
-          ×
-        </button>
-      </div>
-
-      <div class="store-dept-select-wrap">
-        <label class="sr-only" for="dept-top-select">Department</label>
-        <select id="dept-top-select" class="store-select" data-filter-dept>
-          <option value="">All departments</option>
-          {departments.map((dept) => (
-            <option value={dept.id}>{dept.label}</option>
-          ))}
-        </select>
-      </div>
-
-      <button type="button" class="mobile-filter-trigger" data-filter-open>
-        Filters
-        <span class="filter-badge" hidden data-filter-badge></span>
-      </button>
-    </div>
-  </section>
+  <StoreHeader
+    departments={navData.departments}
+    shortcuts={navData.shortcuts}
+    currentDeptId={currentDeptId}
+    showFilterTrigger={true}
+    isLiveSearchPage={true}
+  />
 
   {!scope && (
     <div class="store-discovery" data-store-discovery>
@@ -233,6 +213,7 @@ const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(-
                   headingLevel="h3"
                   dense
                   showIndividualDemoMark={isDemoMode && product.isDemo}
+                  isStaffPick={featuredSlugSet.has(product.slug)}
                 />
               </div>
             ))}
@@ -244,17 +225,42 @@ const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(-
 
   {scope && (
     <header class="container scope-header">
-      <nav class="scope-breadcrumb" aria-label="Breadcrumb">
-        <a href={catalogPath}>Store</a>
-        {parent && (
-          <>
-            <span aria-hidden="true">/</span>
-            <a href={categoryPath(parent.id)}>{parent.label}</a>
-          </>
-        )}
-      </nav>
+      <StoreBreadcrumbs items={scopeBreadcrumbs} class="scope-breadcrumb" />
       <h1 class="scope-title">{heading}</h1>
       {scope.description && <p class="scope-desc">{scope.description}</p>}
+
+      {scopeSubcategories.length > 0 && (
+        <section class="scope-subcats" aria-labelledby="scope-subcats-heading">
+          <h2 id="scope-subcats-heading" class="sr-only">Subcategories in {heading}</h2>
+          <ul class="scope-subcat-grid">
+            {scopeSubcategories.map((sub) => (
+              <li>
+                <a class="scope-subcat-tile" href={sub.href}>
+                  <div class:list={['scope-subcat-thumb', `stage-bg-${sub.stage}`]}>
+                    {sub.image ? (
+                      <img
+                        src={sub.image.src}
+                        alt={sub.image.alt}
+                        width="120"
+                        height="120"
+                        loading="eager"
+                        decoding="async"
+                        style={`object-fit: ${sub.image.fit ?? 'contain'}; object-position: ${sub.image.objectPosition ?? '50% 50%'}; mix-blend-mode: ${sub.image.blendWithStage ? 'multiply' : 'normal'};`}
+                      />
+                    ) : (
+                      <FallbackIllustration kind={sub.illustrationKey} />
+                    )}
+                  </div>
+                  <span class="scope-subcat-label">{sub.label}</span>
+                  <span class="scope-subcat-count">
+                    {sub.count} {sub.count === 1 ? 'item' : 'items'}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </header>
   )}
 
@@ -301,7 +307,9 @@ const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(-
       </p>
     </div>
 
-    <div class="dense-product-grid" data-product-grid data-flat-grid="true">
+    <div class="active-filters-bar" hidden aria-label="Active filters" data-active-filters></div>
+
+    <div class="dense-product-grid" data-product-grid data-flat-grid="true" data-scope-dept={currentDeptId}>
       {scopedProducts.map((product, idx) => (
         <ProductCard
           product={product}
@@ -310,6 +318,7 @@ const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(-
           headingLevel="h3"
           dense
           showIndividualDemoMark={isDemoMode && product.isDemo}
+          isStaffPick={featuredSlugSet.has(product.slug)}
         />
       ))}
     </div>
@@ -334,10 +343,10 @@ const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(-
     <div class="filter-sheet-body">
       <label class="sheet-field">
         <span>Department</span>
-        <select class="store-select" data-filter-dept>
-          <option value="">All departments</option>
+        <select class="store-select" data-filter-dept data-scope-dept={currentDeptId}>
+          <option value="" selected={!currentDeptId}>All departments</option>
           {departments.map((dept) => (
-            <option value={dept.id}>{dept.label}</option>
+            <option value={dept.id} selected={dept.id === currentDeptId}>{dept.label}</option>
           ))}
         </select>
       </label>
@@ -406,81 +415,9 @@ const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(-
     align-items: center;
   }
 
-  /* Sticky Search Bar */
-  .store-sticky-bar {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background-color: var(--color-canvas);
-    border-bottom: 1px solid var(--color-divider);
-    padding-block: 10px;
-  }
-
-  .store-sticky-inner {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .store-search-wrap {
-    position: relative;
-    flex: 1 1 auto;
-    min-width: 0;
-    display: flex;
-    align-items: center;
-  }
-
-  .search-icon {
-    position: absolute;
-    left: 14px;
-    width: 18px;
-    height: 18px;
-    color: var(--color-secondary);
-    pointer-events: none;
-  }
-
-  .store-search-input {
-    width: 100%;
-    height: 46px;
-    padding: 0 38px 0 42px;
-    border: 2px solid var(--color-ink);
-    border-radius: var(--radius-control);
-    background-color: var(--color-surface);
-    color: var(--color-ink);
-    font-size: 1rem;
-  }
-
-  .store-search-input::-webkit-search-cancel-button {
-    -webkit-appearance: none;
-    appearance: none;
-  }
-
-  .search-clear {
-    position: absolute;
-    right: 6px;
-    width: 32px;
-    height: 32px;
-    border: 0;
-    background: transparent;
-    color: var(--color-ink);
-    font-size: 1.25rem;
-    cursor: pointer;
-  }
-
-  .store-dept-select-wrap {
-    display: none;
-    flex: 0 0 210px;
-  }
-
-  @media (min-width: 768px) {
-    .store-dept-select-wrap {
-      display: block;
-    }
-  }
-
   .store-select {
     width: 100%;
-    height: 46px;
+    height: 44px;
     padding: 0 12px;
     border: 1.5px solid var(--color-divider);
     border-radius: var(--radius-control);
@@ -495,41 +432,6 @@ const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(-
     min-width: 138px;
     height: 38px;
     font-size: 0.875rem;
-  }
-
-  .mobile-filter-trigger {
-    flex: 0 0 auto;
-    height: 46px;
-    padding: 0 14px;
-    border: 1.5px solid var(--color-ink);
-    border-radius: var(--radius-control);
-    background-color: var(--color-surface);
-    color: var(--color-ink);
-    font-weight: 700;
-    font-size: 0.875rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    cursor: pointer;
-  }
-
-  @media (min-width: 900px) {
-    .mobile-filter-trigger {
-      display: none;
-    }
-  }
-
-  .filter-badge {
-    min-width: 18px;
-    height: 18px;
-    padding: 0 5px;
-    border-radius: var(--radius-pill);
-    background-color: var(--color-primary);
-    color: var(--color-primary-ink);
-    font-size: 0.75rem;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
   }
 
   /* Promo Area */
@@ -764,15 +666,11 @@ const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(-
 
   /* Scope header */
   .scope-header {
-    padding-top: var(--space-6);
+    padding-top: var(--space-4);
   }
 
   .scope-breadcrumb {
-    display: flex;
-    gap: 8px;
-    font-size: 0.875rem;
-    color: var(--color-secondary);
-    margin-bottom: 8px;
+    margin-bottom: 10px;
   }
 
   .scope-title {
@@ -784,6 +682,133 @@ const stageCycle = ['var(--stage-1)', 'var(--stage-2)', 'var(--stage-3)', 'var(-
     margin-top: 6px;
     color: var(--color-secondary);
     max-width: 52ch;
+  }
+
+  .scope-subcats {
+    margin-top: var(--space-6);
+  }
+
+  .scope-subcat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (min-width: 640px) {
+    .scope-subcat-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .scope-subcat-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+    }
+  }
+
+  .scope-subcat-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--color-ink);
+    border-radius: var(--radius-tile);
+  }
+
+  .scope-subcat-thumb {
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-tile);
+    padding: 10%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    transition: transform 160ms var(--ease-editorial);
+  }
+
+  .scope-subcat-thumb img {
+    width: 100%;
+    height: 100%;
+  }
+
+  .scope-subcat-thumb :global(.fallback-illustration) {
+    width: 56%;
+    height: 56%;
+  }
+
+  .scope-subcat-tile:hover .scope-subcat-thumb {
+    transform: translateY(-2px);
+  }
+
+  .scope-subcat-label {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+
+  .scope-subcat-tile:hover .scope-subcat-label {
+    color: var(--color-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .scope-subcat-count {
+    font-size: 0.75rem;
+    color: var(--color-secondary);
+  }
+
+  /* Active filter chips */
+  .active-filters-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: var(--space-4);
+  }
+
+  .active-filters-bar[hidden] {
+    display: none;
+  }
+
+  .active-filters-bar :global(.active-filter-chip) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 0 10px 0 12px;
+    border: 1.5px solid var(--color-ink);
+    border-radius: var(--radius-pill);
+    background-color: var(--color-surface);
+    color: var(--color-ink);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .active-filters-bar :global(.active-filter-chip:hover) {
+    background-color: var(--color-tinted-surface);
+  }
+
+  .active-filters-bar :global(.active-filter-chip-x) {
+    font-size: 1.0625rem;
+    line-height: 1;
+    opacity: 0.75;
+  }
+
+  .active-filters-bar :global(.active-filter-clear-all) {
+    min-height: 32px;
+    padding: 0 8px;
+    border: 0;
+    background: transparent;
+    color: var(--color-primary);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
   }
 
   /* Results bar & dense grid */
