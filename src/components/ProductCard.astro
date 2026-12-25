@@ -15,6 +15,7 @@ interface Props {
   eagerImage?: boolean;
   headingLevel?: 'h2' | 'h3';
   dense?: boolean;
+  isStaffPick?: boolean;
 }
 
 const {
@@ -24,6 +25,7 @@ const {
   eagerImage = false,
   headingLevel: Title = 'h2',
   dense = false,
+  isStaffPick = false,
 } = Astro.props;
 
 const primaryImage = product.images?.[0];
@@ -45,6 +47,7 @@ const deptId = category.parentId ?? category.id;
   data-name={`${product.name} ${product.size ?? ''}`.toLowerCase()}
   data-category-label={category.label.toLowerCase()}
   data-is-new={product.isNew ? 'true' : 'false'}
+  data-staff-pick={isStaffPick ? 'true' : 'false'}
 >
   <a
     class="product-card-link"
