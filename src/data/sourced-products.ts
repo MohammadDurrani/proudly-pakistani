@@ -38,7 +38,7 @@ export const sourcedProducts: ProductRecord[] = [
       checkedDate,
     },
     images: [
-      { src: '/products/dipitt-chipotle-300g.webp', alt: 'Dipitt Chipotle Sauce 300 g bottle', fit: 'contain' },
+      { src: '/product-images/dipitt-chipotle-300g.webp', alt: 'Dipitt Chipotle Sauce 300 g bottle', fit: 'contain' },
     ],
   },
   {
@@ -60,7 +60,7 @@ export const sourcedProducts: ProductRecord[] = [
       checkedDate,
     },
     images: [
-      { src: '/products/dipitt-smokey-bbq-300g.webp', alt: 'Dipitt Smokey BBQ Sauce 300 g bottle', fit: 'contain' },
+      { src: '/product-images/dipitt-smokey-bbq-300g.webp', alt: 'Dipitt Smokey BBQ Sauce 300 g bottle', fit: 'contain' },
     ],
   },
   {
@@ -83,7 +83,7 @@ export const sourcedProducts: ProductRecord[] = [
       checkedDate,
     },
     images: [
-      { src: '/products/shan-biryani-50g.webp', alt: 'Shan Biryani Mix 50 g box', fit: 'contain' },
+      { src: '/product-images/shan-biryani-50g.webp', alt: 'Shan Biryani Mix 50 g box', fit: 'contain' },
     ],
   },
   {
@@ -104,7 +104,7 @@ export const sourcedProducts: ProductRecord[] = [
       checkedDate,
     },
     images: [
-      { src: '/products/bake-parlor-elbow-400g.webp', alt: 'Bake Parlor Elbow Macaroni 400 g box', fit: 'contain' },
+      { src: '/product-images/bake-parlor-elbow-400g.webp', alt: 'Bake Parlor Elbow Macaroni 400 g box', fit: 'contain' },
     ],
   },
   {
@@ -127,7 +127,7 @@ export const sourcedProducts: ProductRecord[] = [
       checkedDate,
     },
     images: [
-      { src: '/products/tapal-danedar-900g.webp', alt: 'Tapal Danedar black tea 900 g pack', fit: 'contain' },
+      { src: '/product-images/tapal-danedar-900g.webp', alt: 'Tapal Danedar black tea 900 g pack', fit: 'contain' },
     ],
   },
   {
@@ -149,7 +149,7 @@ export const sourcedProducts: ProductRecord[] = [
       checkedDate,
     },
     images: [
-      { src: '/products/sonex-classic-fry-pan.webp', alt: 'Sonex Classic nonstick fry pan', fit: 'contain', blendWithStage: true },
+      { src: '/product-images/sonex-classic-fry-pan.webp', alt: 'Sonex Classic nonstick fry pan', fit: 'contain', blendWithStage: true },
     ],
   },
 

@@ -16,18 +16,18 @@ npm run preview  # Preview the built dist/ output locally
 
 - **Departments and categories**: `src/data/catalog.ts`
 - **Published products and homepage picks**: `src/data/sourced-products.ts`
-- **Product images**: `public/products/` (referenced in `catalog.ts` as `/products/<filename>`)
+- **Product images**: `public/product-images/` (referenced in `catalog.ts` as `/product-images/<filename>`)
 
 ## Routine Publishing Workflow
 
-Edit `src/data/sourced-products.ts`, add product photos in `public/products/`, preview with `npm run dev`, and build with `npm run build`.
+Edit `src/data/sourced-products.ts`, add product photos in `public/product-images/`, preview with `npm run dev`, and build with `npm run build`.
 
 ### 1. Adding a Product
 
 1. Copy a matching record into the `sourcedProducts` array and set `isDemo: false`.
 2. Choose a unique, stable `slug` (for example, `multan-clay-water-jug`). Keep `slug` unchanged if you later edit `name`.
 3. Set `categoryId` to the most specific applicable category in `src/data/catalog.ts` and record the pack size or size range in `size`.
-4. Add `images` pointing to local files inside `public/products/`:
+4. Add `images` pointing to local files inside `public/product-images/`:
    - Use `fit: 'cover'` for full-bleed studio photographs.
    - Use `fit: 'contain'` when packaging labels or silhouettes need ~12% breathing room.
    - Omit `images` to automatically display the category's two-tone fallback illustration.

@@ -30,7 +30,7 @@ export interface CategoryRecord {
 }
 
 export interface ProductImage {
-  /** Path relative to `public/` (for example, "/products/item.jpg"). */
+  /** Path relative to `public/` (for example, "/product-images/item.jpg"). */
   src: string;
   /** Descriptive alt text for accessibility. */
   alt: string;
