@@ -43,7 +43,21 @@ Read `REDESIGN_BRIEF.md`, this file, and `git log -n 10 --oneline` before contin
   - Demo build (`PUBLIC_DEMO_CATALOG=true`) verified at 182 pages (150 fictional products across 12 departments + labelled demo Magazine stories and Learn guides).
 
 ## In Progress
-- None. All 8 chunks implemented and pushed on `redesign`.
+- None. All 8 redesign chunks plus `/store/` navigation are implemented on `redesign`.
+
+## Store Navigation Update
+- Added `src/lib/store-nav.ts` (single helper deriving department/subcategory nav tree, representative images, real shortcuts, and breadcrumb trails from `getValidatedCatalog()` / `src/data/catalog.ts`).
+- Added `src/components/StoreBreadcrumbs.astro` and wired breadcrumbs onto category pages and `/store/[slug]/` product pages.
+- Added `src/components/StoreHeader.astro` (sticky 2-row header beside the left rail: Row 1 with "All departments" button and wide search bar; Row 2 slim horizontally scrollable department strip with active highlight that hides on scroll down and shows on scroll up).
+- Added `src/lib/store-nav-client.ts`:
+  - Desktop flyout with left department list, right subcategory grid (picture + label + count) and "Shop all", click toggle + 350ms hover delay, safe-triangle diagonal pointer check to prevent flicker, and full arrow/Home/End/Escape keyboard navigation with focus restoration.
+  - Phone full-screen drill-down drawer (`< 768px`) with departments -> subcategories and Back button.
+  - Real top shortcuts only: New this week, Staff picks, Under Rs 500 (no Best sellers or Deals).
+- Updated `src/components/StoreBrowse.astro` to use `StoreHeader`, show subcategory tiles first on department pages (above promotions/products), and render removable active filter chips with "Clear all".
+- Updated `src/components/ProductCard.astro` and `src/lib/catalog-client.ts` to support `view=new` and `view=staff-picks`, push filter state to the URL for Back/Forward restoration, and render removable active filter chips.
+- Updated `src/pages/store/[slug]/index.astro` to include `StoreHeader` and `StoreBreadcrumbs`.
+- Left site-wide left rail (`LeftRail.astro`) and other pages untouched.
+- Verified production build (`npm run check`: 0 errors/warnings/hints across 36 files; `npm run build`: 102 pages; 28 populated category pages, 0 empty categories, 0 `demo-*` dirs, no Best sellers or Deals).
 
 ## Next Step
 - Owner review & browser spot-check at 320, 390, 768, 1024, and 1440px (plus short viewport height ≤600px, keyboard tabbing, `prefers-reduced-motion`, modified clicks, and Back/Forward scroll/focus restoration).
